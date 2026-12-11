@@ -1,6 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Steward Companion</title>
+<meta name="description" content="Local 26 steward reference for the Omni Parker House contract (Sept 1, 2024 to Aug 31, 2028): articles, scenarios, grievance deadlines and wages.">
+<meta name="theme-color" content="#eef1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161c" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steward">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -271,7 +282,45 @@
     max-width:920px; margin:44px auto 0; padding:20px 16px 0; border-top:1px solid var(--rule);
     color:var(--text-soft); font-size:12px;
   }
+
+  /* Jump targets land below the sticky header (height set by JS) */
+  :root{--header-h:200px;}
+  details.article, details.scenario, #clockResults{scroll-margin-top:calc(var(--header-h) + 12px);}
+
+  /* Article pills are real buttons now (keyboard + screen reader friendly) */
+  button.pill{cursor:pointer; font:inherit; font-family:"IBM Plex Mono"; font-size:11px; line-height:1.5;}
+  button.pill:hover{color:var(--accent); border-color:var(--accent);}
+
+  /* "Also matches" link between Articles and Scenarios search results */
+  .also-match{
+    display:inline-flex; gap:6px; align-items:center; margin-top:10px;
+    background:var(--surface-2); border:1px solid var(--rule); border-radius:8px;
+    padding:7px 11px; font-size:13px; color:var(--text);
+  }
+  .also-match:hover{border-color:var(--accent); color:var(--accent);}
+
+  .chip.neutral{background:var(--surface-2); color:var(--text-soft);}
+  .tl-item.practice .tl-step{color:var(--accent);}
+  .clock-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+  .copied{font-size:12px; color:var(--ok); align-self:center;}
+
+  /* Phones: give the content more room under the sticky header */
+  @media(max-width:640px){
+    header.top{padding:10px 12px 8px;}
+    .brand h1{font-size:19px;}
+    .brand-sub{display:none;}
+    .search-hint{display:none;}
+    .search-row{margin-top:8px;}
+    .search-row input{font-size:16px;} /* stops iOS zooming on focus */
+    nav.tabs{margin-top:8px;}
+    nav.tabs button{padding:7px 10px; font-size:13px;}
+    .shell{padding:0 12px 56px;}
+    .clock-form .field, .clock-form .field input{width:100%;}
+    .clock-form .btn{flex:1;}
+  }
 </style>
+</head>
+<body>
 
 <header class="top">
   <div class="top-inner">
@@ -803,6 +852,40 @@ function esc(s){
 
 function findArticle(num){ return ARTICLES.find(a => a.num === num); }
 
+/* Give every article a unique element id. The three side letters share the
+   label "Side Letter", so they get a number suffix. */
+(function assignArticleIds(){
+  const seen = {};
+  ARTICLES.forEach(a => {
+    const base = "art-" + a.num.replace(/\W/g,"");
+    seen[base] = (seen[base] || 0) + 1;
+    a.id = seen[base] === 1 ? base : base + "-" + seen[base];
+  });
+})();
+
+function filterArticles(q){
+  if(!q) return ARTICLES;
+  return ARTICLES.filter(a =>
+    a.num.toLowerCase().includes(q) ||
+    a.title.toLowerCase().includes(q) ||
+    (a.tags||"").toLowerCase().includes(q) ||
+    a.body.join(" ").toLowerCase().includes(q) ||
+    (a.tip||"").toLowerCase().includes(q)
+  );
+}
+
+function filterScenarios(q){
+  if(!q) return SCENARIOS;
+  return SCENARIOS.filter(s =>
+    s.title.toLowerCase().includes(q) ||
+    s.tag.toLowerCase().includes(q) ||
+    s.body.situation.toLowerCase().includes(q) ||
+    s.body.contract.join(" ").toLowerCase().includes(q) ||
+    s.body.actions.join(" ").toLowerCase().includes(q) ||
+    (s.body.note||"").toLowerCase().includes(q)
+  );
+}
+
 /* ---------- DASHBOARD ---------- */
 
 const DASHBOARD_PICKS = [
@@ -866,17 +949,14 @@ function renderDashboard(){
 function renderArticles(filterText){
   const el = document.getElementById("view-articles");
   const q = (filterText || "").trim().toLowerCase();
-  let list = ARTICLES;
-  if(q){
-    list = ARTICLES.filter(a =>
-      a.num.toLowerCase().includes(q) ||
-      a.title.toLowerCase().includes(q) ||
-      (a.tags||"").toLowerCase().includes(q) ||
-      a.body.join(" ").toLowerCase().includes(q)
-    );
-  }
+  const list = filterArticles(q);
   let html = `<h2 style="font-size:24px;">Contract Articles</h2>
     <p class="lede">All 55 articles plus the appendices and side letters, grouped by topic.</p>`;
+
+  if(q){
+    const sc = filterScenarios(q).length;
+    if(sc) html += `<button class="also-match" onclick="switchView('scenarios')">${sc} scenario${sc===1?"":"s"} in the Playbook also match &ldquo;${esc(filterText.trim())}&rdquo; &rarr;</button>`;
+  }
 
   if(list.length === 0){
     html += `<p class="no-results">No articles match "${esc(filterText)}". Try a different term, or check the Scenario Playbook.</p>`;
@@ -902,7 +982,7 @@ function articleHtml(a){
   let body = a.body.map(p => `<p>${esc(p)}</p>`).join("");
   let tip = a.tip ? `<div class="art-tip"><b>Steward tip</b><span>${esc(a.tip)}</span></div>` : "";
   return `
-    <details class="article" id="art-${esc(a.num).replace(/\W/g,"")}">
+    <details class="article" id="${a.id}">
       <summary>
         <span class="art-badge">ART. ${esc(a.num)}</span>
         <span class="art-title">${esc(a.title)}</span>
@@ -913,11 +993,15 @@ function articleHtml(a){
 }
 
 function jumpToArticle(num){
-  switchView("articles");
+  const a = findArticle(num);
+  showArticle(a ? a.id : "art-" + num.replace(/\W/g,""), true);
+}
+
+function showArticle(id, updateHash){
   document.getElementById("searchBox").value = "";
-  renderArticles("");
+  switchView("articles", false);
+  if(updateHash) setHash(id);
   requestAnimationFrame(() => {
-    const id = "art-" + num.replace(/\W/g,"");
     const node = document.getElementById(id);
     if(node){
       node.open = true;
@@ -931,18 +1015,14 @@ function jumpToArticle(num){
 function renderScenarios(filterText){
   const el = document.getElementById("view-scenarios");
   const q = (filterText || "").trim().toLowerCase();
-  let list = SCENARIOS;
-  if(q){
-    list = SCENARIOS.filter(s =>
-      s.title.toLowerCase().includes(q) ||
-      s.tag.toLowerCase().includes(q) ||
-      s.body.situation.toLowerCase().includes(q) ||
-      s.body.contract.join(" ").toLowerCase().includes(q) ||
-      s.body.actions.join(" ").toLowerCase().includes(q)
-    );
-  }
+  const list = filterScenarios(q);
   let html = `<h2 style="font-size:24px;">Scenario Playbook</h2>
     <p class="lede">Realistic situations with the relevant contract language and a concrete action checklist for each.</p>`;
+
+  if(q){
+    const ac = filterArticles(q).length;
+    if(ac) html += `<button class="also-match" onclick="switchView('articles')">${ac} contract article${ac===1?"":"s"} also match &ldquo;${esc(filterText.trim())}&rdquo; &rarr;</button>`;
+  }
 
   if(list.length === 0){
     html += `<p class="no-results">No scenarios match "${esc(filterText)}". Try Contract Articles instead.</p>`;
@@ -955,7 +1035,7 @@ function renderScenarios(filterText){
     const contractItems = s.body.contract.map(c => `<li>${esc(c)}</li>`).join("");
     const actionItems = s.body.actions.map(a => `<li>${esc(a)}</li>`).join("");
     const note = s.body.note ? `<div class="scen-block"><h4>Note</h4><p>${esc(s.body.note)}</p></div>` : "";
-    const pills = s.arts.map(n => `<span class="pill" onclick="event.stopPropagation(); jumpToArticle('${n}')" style="cursor:pointer;">Article ${n} &rarr;</span>`).join("");
+    const pills = s.arts.map(n => `<button type="button" class="pill" onclick="jumpToArticle('${n}')">Article ${esc(n)} &rarr;</button>`).join("");
     html += `
       <details class="scenario">
         <summary>
@@ -1017,6 +1097,19 @@ function chipFor(diffDays){
   return `<span class="chip ok">${diffDays} days left</span>`;
 }
 
+function weekendName(d){
+  const day = d.getDay();
+  return day === 6 ? "Saturday" : day === 0 ? "Sunday" : "";
+}
+
+const CLOCK_KEY = "stewardCompanion.clock";
+function loadClockInputs(){
+  try { return JSON.parse(localStorage.getItem(CLOCK_KEY)) || {}; } catch(e){ return {}; }
+}
+function saveClockInputs(v){
+  try { localStorage.setItem(CLOCK_KEY, JSON.stringify(v)); } catch(e){}
+}
+
 function renderClock(){
   const el = document.getElementById("view-clock");
   el.innerHTML = `
@@ -1032,27 +1125,42 @@ function renderClock(){
           <label for="filingDate">Actual filing date (optional)</label>
           <input type="date" id="filingDate">
         </div>
+        <div class="field">
+          <label for="step1Date">Step 1 meeting date (optional)</label>
+          <input type="date" id="step1Date">
+        </div>
         <button class="btn" onclick="calcClock()">Calculate deadlines</button>
         <button class="btn ghost" onclick="resetClock()">Reset</button>
       </div>
       <div id="clockResults"></div>
     </div>
-    <div class="note">Article 20 says "13 days" and "15 days" without calling them business days, so this calculator counts those two as calendar days. The 5-day reply windows are explicitly "business days" (Mon&ndash;Fri, no holiday calendar applied). If a deadline lands on a weekend, confirm the practical due date with your Business Agent. If your grievance is settled or answered at any step, that step's deadline no longer matters &mdash; only the next unresolved step does.</div>
+    <div class="note">Article 20 says "13 days", "15 days" and "20 days" without calling them business days, so this calculator counts those as calendar days. The 5-day reply windows are explicitly "business days" (Mon&ndash;Fri, no holiday calendar applied). If a deadline lands on a weekend or holiday, confirm the practical due date with your Business Agent. If your grievance is settled or answered at any step, that step's deadline no longer matters &mdash; only the next unresolved step does. Dates you enter stay on this device only.</div>
   `;
+  const saved = loadClockInputs();
+  ["incidentDate","filingDate","step1Date"].forEach(id => {
+    const input = document.getElementById(id);
+    if(saved[id]) input.value = saved[id];
+    input.addEventListener("change", () => calcClock(true));
+  });
+  if(saved.incidentDate) calcClock(true);
 }
 
 function resetClock(){
-  document.getElementById("incidentDate").value = "";
-  document.getElementById("filingDate").value = "";
+  ["incidentDate","filingDate","step1Date"].forEach(id => document.getElementById(id).value = "");
   document.getElementById("clockResults").innerHTML = "";
+  saveClockInputs({});
 }
 
-function calcClock(){
+let lastClockItems = [];
+
+function calcClock(quiet){
   const incidentStr = document.getElementById("incidentDate").value;
   const filingStr = document.getElementById("filingDate").value;
+  const step1Str = document.getElementById("step1Date").value;
   const results = document.getElementById("clockResults");
+  saveClockInputs({incidentDate:incidentStr, filingDate:filingStr, step1Date:step1Str});
   if(!incidentStr){
-    results.innerHTML = `<p class="no-results">Enter the incident/discovery date above.</p>`;
+    results.innerHTML = quiet ? "" : `<p class="no-results">Enter the incident/discovery date above.</p>`;
     return;
   }
   const incident = new Date(incidentStr + "T00:00:00");
@@ -1074,20 +1182,36 @@ function calcClock(){
       title:"File the grievance in writing",
       desc:"Within 13 days of the incident, or of when the grievant reasonably should have known about it.",
       date:filingDeadline,
-      urgent:true
+      urgent:true,
+      calendarDays:true
     },
     {
       step: filingIsAssumed ? "Step 1 target (using today as filing date)" : "Step 1 target",
       title:"Step 1 meeting",
       desc:"The Hotel and Union endeavor to meet within 15 days of the filing date.",
-      date:step1Target
+      date:step1Target,
+      calendarDays:true
     },
     {
       step:"Step 1 reply",
       title:"Hotel's written reply is due",
       desc:"Within 5 business days of the grievance being received. No reply by this date counts as a rejection.",
       date:step1Reply
-    },
+    }
+  ];
+
+  if(step1Str){
+    const step1Meeting = new Date(step1Str + "T00:00:00");
+    items.push({
+      step:"Local practice · not contract language",
+      title:"Watch for the Hotel's written Step 1 answer",
+      desc:"In practice the written answer usually arrives on the 5th business day after the Step 1 meeting, by about 5 PM. Check once then rather than every day.",
+      date:addBusinessDays(step1Meeting, 5),
+      practice:true
+    });
+  }
+
+  items.push(
     {
       step:"Step 2 presentation",
       title:"Present to the Manager/designee",
@@ -1105,29 +1229,59 @@ function calcClock(){
       title:"Submit to arbitration",
       desc:"Within 20 days after the Step 2 response, with a copy to the Employer, or the matter is considered closed.",
       date:step3Deadline,
-      urgent:true
+      urgent:true,
+      calendarDays:true
     }
-  ];
+  );
+  lastClockItems = items;
 
   let html = `<div class="timeline">`;
   items.forEach(it => {
     const diff = daysFromToday(it.date);
+    const wk = it.calendarDays ? weekendName(it.date) : "";
+    const wkChip = wk ? `<span class="chip neutral">Falls on a ${wk}</span>` : "";
     html += `
-      <div class="tl-item">
+      <div class="tl-item${it.practice ? ' practice' : ''}">
         <div class="tl-dot-col"><div class="tl-dot" style="background:${it.urgent ? 'var(--accent)':'var(--rule)'};"></div></div>
         <div class="tl-content">
           <div class="tl-step">${esc(it.step)}</div>
           <div class="tl-title">${esc(it.title)}</div>
           <div class="tl-desc">${esc(it.desc)}</div>
-          <div class="tl-date"><span class="mono">${fmtDate(it.date)}</span> ${chipFor(diff)}</div>
+          <div class="tl-date"><span class="mono">${fmtDate(it.date)}</span> ${chipFor(diff)} ${wkChip}</div>
         </div>
       </div>`;
   });
-  html += `</div>`;
+  html += `</div>
+    <div class="clock-actions">
+      <button class="btn ghost" onclick="copyClock()">Copy deadlines</button>
+      <span class="copied" id="clockCopied"></span>
+    </div>`;
   if(filingIsAssumed){
     html = `<p class="lede" style="margin-top:20px;">Showing Step 1&ndash;3 targets assuming the grievance is filed <b>today</b>. Add an actual filing date above once you have one.</p>` + html;
   }
   results.innerHTML = html;
+}
+
+function copyClock(){
+  if(!lastClockItems.length) return;
+  const incident = document.getElementById("incidentDate").value;
+  const lines = [`Grievance deadlines (incident/discovery ${fmtDate(new Date(incident + "T00:00:00"))})`];
+  lastClockItems.forEach(it => lines.push(`- ${it.title}: ${fmtDate(it.date)}${it.practice ? " (local practice)" : ""}`));
+  lines.push("Article 20, Local 26 / Omni Parker House CBA. Confirm against the signed contract.");
+  const text = lines.join("\n");
+  const done = () => { const c = document.getElementById("clockCopied"); if(c) c.textContent = "Copied"; };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){}
+  ta.remove();
 }
 
 /* ---------- WAGE CHART ---------- */
@@ -1190,13 +1344,22 @@ const SEARCH_HINTS = {
   dashboard: "Searches articles & scenarios by keyword, article number, or topic.",
   articles: "Filtering Contract Articles. Try an article number, or a word like “overtime” or “suspension”.",
   scenarios: "Filtering the Scenario Playbook by keyword.",
-  clock: "Search doesn't apply on this tab.",
-  wages: "Search doesn't apply on this tab."
+  clock: "Type here to search the contract articles.",
+  wages: "Type here to search the contract articles."
 };
 
 let currentView = "dashboard";
 
-function switchView(view){
+/* Each tab and article has its own link (e.g. #clock, #art-18), so the
+   phone's back button works and a link can be sent to a member. */
+function setHash(h){
+  const target = h ? "#" + h : location.pathname + location.search;
+  if((location.hash || "") === (h ? "#" + h : "")) return;
+  try { history.pushState(null, "", target); } catch(e){ location.hash = h; }
+}
+
+function switchView(view, updateHash){
+  if(!VIEW_RENDERERS[view]) view = "dashboard";
   currentView = view;
   document.querySelectorAll("nav.tabs button").forEach(b => {
     const isActive = b.dataset.view === view;
@@ -1208,17 +1371,29 @@ function switchView(view){
   });
   document.getElementById("searchHint").textContent = SEARCH_HINTS[view];
   VIEW_RENDERERS[view]();
+  if(updateHash !== false) setHash(view === "dashboard" ? "" : view);
+}
+
+function routeFromHash(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith("art-") && ARTICLES.some(a => a.id === h)){
+    showArticle(h, false);
+  } else {
+    switchView(VIEW_RENDERERS[h] ? h : "dashboard", false);
+  }
 }
 
 document.getElementById("tabNav").addEventListener("click", e => {
   const btn = e.target.closest("button[data-view]");
   if(!btn) return;
   switchView(btn.dataset.view);
+  window.scrollTo(0, 0);
 });
 
 document.getElementById("searchBox").addEventListener("input", e => {
   const v = e.target.value;
-  if(v.trim() && (currentView === "dashboard")){
+  if(v.trim() && currentView !== "articles" && currentView !== "scenarios"){
+    // Search only filters Articles and Scenarios, so jump there instead of ignoring the typing.
     switchView("articles");
     document.getElementById("searchBox").value = v;
     document.getElementById("searchBox").focus();
@@ -1227,7 +1402,25 @@ document.getElementById("searchBox").addEventListener("input", e => {
   if(currentView === "scenarios") renderScenarios(v);
 });
 
-/* initial render */
-renderDashboard();
+window.addEventListener("popstate", routeFromHash);
+
+/* Keep jump targets clear of the sticky header, whatever its height. */
+function updateHeaderHeight(){
+  const h = document.querySelector("header.top").offsetHeight;
+  document.documentElement.style.setProperty("--header-h", h + "px");
+}
+updateHeaderHeight();
+window.addEventListener("resize", updateHeaderHeight);
+if(window.ResizeObserver) new ResizeObserver(updateHeaderHeight).observe(document.querySelector("header.top"));
+
+/* initial render (opens the tab or article named in the link, if any) */
+routeFromHash();
+
+/* Works offline once it has been opened online (handy in the basement halls). */
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
 
 </script>
+</body>
+</html>
