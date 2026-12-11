@@ -103,7 +103,10 @@
   }
   .top-inner{max-width:920px; margin:0 auto;}
   .brand{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap;}
-  .brand-title{display:flex; align-items:baseline; gap:10px;}
+  .brand-title{display:flex; align-items:baseline; gap:8px 10px; flex:1 1 auto; flex-wrap:wrap;}
+  .lang-btn{margin-left:auto; align-self:center; font:inherit; font-size:12.5px; font-weight:600; color:var(--accent); background:var(--accent-soft); border:0; border-radius:999px; padding:6px 12px; cursor:pointer; white-space:nowrap;}
+  .lang-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .lang-note{margin:0 0 16px;}
   .brand-mark{
     font-family:"IBM Plex Mono"; font-weight:600; font-size:11px; letter-spacing:0.08em;
     color:var(--accent); background:var(--accent-soft); border-radius:4px; padding:3px 7px;
@@ -333,6 +336,7 @@
       <div class="brand-title">
         <span class="brand-mark">Local 26</span>
         <h1>Steward Companion</h1>
+        <button type="button" id="langBtn" class="lang-btn" lang="es" aria-label="Cambiar a español" onclick="setLang(isEs() ? 'en' : 'es')">Español</button>
       </div>
       <div class="brand-sub">Omni Parker House &middot; Sept 1, 2024 &ndash; Aug 31, 2028</div>
     </div>
@@ -354,6 +358,7 @@
 
 <div class="shell">
   <main>
+    <div class="note lang-note" id="langNote" hidden></div>
     <section class="view active" id="view-dashboard"></section>
     <section class="view" id="view-articles"></section>
     <section class="view" id="view-scenarios"></section>
@@ -363,7 +368,7 @@
   </main>
 </div>
 
-<footer class="pagefoot">
+<footer class="pagefoot" id="pageFoot">
   Built from the executed UNITE HERE Local 26 &ndash; Omni Parker House agreement (Sept 1, 2024 &ndash; Aug 31, 2028), signed May 12, 2025. Summaries here are a working reference, not a legal substitute &mdash; when filing a grievance or citing language to management, confirm exact wording against the signed agreement. When this tool and the contract disagree, the contract wins.
 </footer>
 
@@ -849,6 +854,988 @@ const WAGE_ROWS = [
 
 </script>
 <script>
+/* ===================== SPANISH (ESPAÑOL) =====================
+   Working translation of the summaries above. The signed English contract
+   and guidelines control. Keyed by article id, scenario order and
+   guideline section id; numbers are never translated. */
+const I18N_ES = {
+ "art": {
+  "art-1": {
+   "t": "Reconocimiento",
+   "b": [
+    "Se reconoce al Sindicato como el agente exclusivo de negociación para los empleados regulares de tiempo completo y de medio tiempo en las clasificaciones nombradas: camareras de habitación, housepersons, botones, capitanes de botones, porteros, auto runners, costureras, empleados de lavandería, limpiadores nocturnos, operadores de ascensor, meseros, capitanes, ayudantes de mesero (buspersons), bartenders, barbacks, empleados long-end, servidores de cafetería, meseros de room service y empleados de cocina (excepto el chef ejecutivo, el capitán permanente de banquetes y los guardias).",
+    "Los supervisores no están cubiertos y normalmente no pueden hacer trabajo de la unidad de negociación, con excepciones limitadas bajo el Artículo 47 (Servicio Lateral). El Hotel puede tener como máximo un chef que trabaja (working chef) y dos supervisores de cocina adicionales que pueden hacer parte del trabajo de la unidad.",
+    "La cobertura se extiende a cualquier hotel que el Empleador adquiera o controle más adelante en Boston, Cambridge o Everett, una vez que el Sindicato demuestre apoyo de la mayoría (ver Apéndice C)."
+   ],
+   "tip": "Si un gerente o el 'working chef' hace con regularidad tareas de la unidad de negociación fuera de estas excepciones limitadas, es un asunto del Artículo de Reconocimiento y del Artículo 47 que vale la pena documentar. Vea el Manual de Situaciones."
+  },
+  "art-2": {
+   "t": "Seguridad Sindical",
+   "b": [
+    "Los empleados que no son miembros del Sindicato deben afiliarse dentro de los 30 días de la firma del Contrato. Los nuevos empleados se hacen miembros en su día 31 de empleo.",
+    "Los empleados deben mantenerse al día con el Sindicato; no hacerlo es causa de despido."
+   ]
+  },
+  "art-3": {
+   "t": "Descuento de Cuotas (Check Off)",
+   "b": [
+    "Los miembros pueden autorizar el descuento por nómina de cuotas, atrasos y cuotas de iniciación. El Hotel envía las cuotas cobradas al Secretario de Finanzas del Sindicato a más tardar el día 15 del mes siguiente.",
+    "El Hotel debe enviar al Sindicato informes mensuales de contrataciones y terminaciones (a más tardar el día 10 de cada mes) y una lista trimestral completa, con datos de contacto, puesto y fecha de contratación.",
+    "No se pueden descontar más de dos meses de cuotas en un mismo mes, ni más de dos semanas de cuotas de un solo cheque. También hay contribuciones políticas voluntarias a la Campaña TIP de UNITE HERE, que se pueden revocar."
+   ]
+  },
+  "art-4": {
+   "t": "Contratación",
+   "b": [
+    "Para puestos vacantes de la unidad de negociación, el Hotel debe avisar al Fondo de Capacitación (\"el Trainer\") y darle 5 días hábiles para referir a un solicitante calificado antes de contratar afuera, en puestos que no son de cara al huésped y que cumplen con la descripción del trabajo.",
+    "Los representantes del Sindicato pueden reunirse con los nuevos empleados por 30 minutos durante la orientación (o dentro de los primeros 30 días si no hay orientación), en tiempo pagado y sin representantes del Empleador presentes.",
+    "El Hotel debe mantenerse neutral sobre la afiliación sindical si llega a estar sujeto a una ley de \"derecho al trabajo\" (right-to-work), y no puede contratar personal de cocina por medio de agencias que cobren a los empleados por colocarlos."
+   ]
+  },
+  "art-5": {
+   "t": "Garantía por Presentarse a Trabajar",
+   "b": [
+    "Un empleado que se presenta a un turno programado tiene garantizado un mínimo de 8 horas de trabajo o de pago (8 horas a tarifa de tiempo extra si es un día de tiempo extra). El Hotel puede evitarlo si cancela el turno antes de las 7:00 p.m. de la noche anterior.",
+    "Si el empleado decide venir de todas formas después de que le dijeron que no viniera, el Hotel puede asignarle otro trabajo razonable, pero eso no puede costarle a otro empleado su turno programado.",
+    "Excepciones y cambios: fuerza mayor (incendio, inundación, falta de electricidad, \"caso fortuito\", disturbios civiles) baja la garantía al mínimo legal del estado; los meseros que trabajan solo por comidas reciben un mínimo de 4 horas en vez de 8; la asistencia a reuniones internas tiene un mínimo garantizado de 4 horas de pago; no hay turnos partidos a menos que el empleado lo pida.",
+    "Un empleado sin horas en el horario semanal publicado puede salir de la lista de llamada (on-call) para la semana siguiente si avisa al Hotel a más tardar el miércoles de la semana anterior. Así no lo llamarán para turnos extra esa semana (ni lo penalizarán por \"rechazarlos\")."
+   ],
+   "tip": "Si un turno se cancela el mismo día o después de las 7 p.m. de la noche anterior, es un asunto de Garantía por Presentarse: probablemente se le debe al miembro el mínimo de 8 horas."
+  },
+  "art-6": {
+   "t": "Horas y Tiempo Extra",
+   "b": [
+    "La semana normal es de 40 horas (cinco días de 8 horas en siete días). Más de 8 horas al día o 40 horas a la semana se paga a 1.5 veces; el 7.º día consecutivo de trabajo se paga doble (a menos que sea por un cambio de horario).",
+    "Los turnos abiertos se deben ofrecer en este orden: (1) empleados de la misma clasificación programados con menos de 40 horas, por antigüedad en el puesto; (2) empleados calificados de otra clasificación con menos de 40 horas, por antigüedad en el hotel; (3) empleados de la misma clasificación con 40 horas, por rotación o antigüedad en el puesto; (4) empleados de otra clasificación con 40 horas, por rotación o antigüedad en el hotel.",
+    "Cuando se necesita tiempo extra con poco aviso, el Hotel primero busca voluntarios por antigüedad en el puesto entre los que ya trabajan ese día; si nadie se ofrece, escoge por antigüedad inversa. No se pueden cambiar los horarios a propósito para impedir que alguien gane tiempo extra. Si el Hotel abusa repetidamente del proceso de horarios (cancelar turnos, no programar con anticipación, no llenar turnos abiertos), el Sindicato puede llevar el asunto directo a arbitraje, saltando los pasos anteriores de la queja.",
+    "Los empleados tienen 2 días libres seguidos salvo emergencias, y normalmente no deben trabajar 10 días seguidos. El Hotel debe publicar un horario semanal fijo y dar una semana de aviso antes de cambiar los días libres de un empleado. Descansos: dos descansos pagados de 10 minutos para empleados sin propina, o uno pagado de 15 minutos para empleados con propina. Nada de este artículo de horas y tiempo extra aplica a los meseros de banquetes ni a los bartenders de banquetes."
+   ],
+   "tip": "Un cambio de día libre con menos de una semana de aviso, o un turno abierto que no se ofreció en el orden de antigüedad de arriba, es una violación común y fácil de probar del Artículo 6."
+  },
+  "art-7": {
+   "t": "Registro de Votantes y Días de Elección",
+   "b": [
+    "Dos veces al año, el Hotel consulta con el Sindicato sobre oportunidades de registro de votantes durante los descansos. Los empleados que no tengan por lo menos 5 horas libres fuera de su turno en un día de primarias o de elección reciben 2 horas pagadas para votar, al principio o al final de su turno, avisando a su supervisor con 2 días de anticipación."
+   ]
+  },
+  "art-8": {
+   "t": "Días Feriados",
+   "b": [
+    "Siete feriados pagados: Año Nuevo, Día de MLK, Cumpleaños de Washington, Memorial Day, 4 de julio, Labor Day, Thanksgiving y Navidad, más Juneteenth a partir del 19 de junio de 2026.",
+    "Para tener derecho, un empleado regular de tiempo completo o medio tiempo con antigüedad debe trabajar durante la semana del feriado o la semana anterior (este requisito no aplica a los empleados regulares de banquetes). Los de medio tiempo cobran en proporción. Quienes trabajan el feriado reciben el pago del feriado más su tarifa normal por las horas trabajadas.",
+    "Si un empleado está programado para trabajar el feriado y se reporta enfermo, pierde el pago del feriado (pero puede usar un día PPT si tiene). Lo mismo aplica si se reporta enfermo el último día programado justo antes o justo después del feriado.",
+    "El Hotel también da una tarjeta de regalo de $20 antes de Thanksgiving y otra a más tardar el 23 de diciembre de cada año."
+   ],
+   "tip": "La pérdida del pago solo aplica si se reporta enfermo el mismo feriado o el último turno programado pegado al feriado. Revise bien las fechas antes de dar por bueno que se retuvo el pago correctamente."
+  },
+  "art-9": {
+   "t": "Vacaciones",
+   "b": [
+    "Vacaciones según años de servicio: 1 año = 1 semana; 2 a 5 años = 2 semanas; 6 a 14 años = 3 semanas; 15 a 24 años = 4 semanas; 25 a 29 años = 5 semanas; 30 años o más = 6 semanas.",
+    "Los de tiempo completo reciben 40 horas de pago por semana de vacaciones; los de medio tiempo, su promedio de horas semanales de los últimos 12 meses. Se pueden usar hasta 5 días sueltos de vacaciones al año. Se puede pasar hasta una semana al año siguiente avisando a Recursos Humanos con un mes de anticipación antes de la fecha de aniversario del empleado.",
+    "Calendario de solicitudes: a más tardar el 15 de febrero, la gerencia publica un calendario de 12 meses con fechas bloqueadas; a más tardar el 1 de abril, los empleados entregan las semanas que quieren (hasta 3 alternativas); a más tardar el 1 de mayo, la gerencia responde con un calendario. Las solicitudes a tiempo se conceden por antigüedad; las vacaciones no solicitadas se programan por antigüedad cuando se pueda. El Hotel puede poner un límite razonable a cuántos empleados salen a la vez."
+   ]
+  },
+  "art-10": {
+   "t": "Salarios, Fondos de Beneficios, Pensión y 401(k)",
+   "b": [
+    "Aumentos generales: las clasificaciones sin propina reciben $2.00 (1/1/25) + $1.00 (7/1/25) + $1.75 (3/1/26) + $1.75 (3/1/27) + $3.50 (3/1/28) = $10.00 en total durante el contrato. Las clasificaciones con propina reciben $1.00 + $1.00 + $0.75 + $0.75 + $1.50 = $5.00 en total.",
+    "Dentro de los 30 días de la ratificación, los empleados regulares recibieron un pago único: $1,000 para empleados sin propina y $500 para empleados con propina. A los nuevos empleados se les puede pagar el 70% de la tarifa mínima los primeros 6 meses y el 75% los siguientes 6 meses. El mínimo de Mesero subió a $16.50/hora el 1/1/25; vea la pestaña de Tabla de Salarios para la tabla completa por clasificación y fecha.",
+    "Una \"bolsa\" adicional compartida de beneficios crece $0.58 (9/1/24), $0.25 (9/1/25), $0.20 (9/1/26) y $0.47 (9/1/27); el Sindicato decide cada año cómo repartirla entre los fondos de beneficios.",
+    "Contribuciones del Empleador: Fondo de Salud hasta $7.50/hr (9/1/24), subiendo hacia $8.33/hr para el 9/1/27; Fondo Legal $0.20/hr; Fondo de Educación $0.14/hr; Fondo de Vivienda $0.03/hr; Pensión $2.09/hr (sobre todas las horas pagadas, incluidas vacaciones y feriados). 401(k): el Empleador aporta el 50% del primer 4% del sueldo que aporta el empleado, pero solo para empleados inscritos antes del 1 de mayo de 2009; quien se inscribió después de esa fecha, o salió del plan después de esa fecha, no tiene derecho al aporte."
+   ]
+  },
+  "art-11": {
+   "t": "Comidas",
+   "b": [
+    "Los empleados regulares reciben una comida gratis por turno, para comer en el hotel. Los que trabajan un turno partido (8 horas dentro de un período de 10 horas) reciben dos comidas gratis."
+   ]
+  },
+  "art-12": {
+   "t": "Casilleros y Baños",
+   "b": [
+    "Se proveen casilleros y baños adecuados. Si el Hotel quiere revisar el casillero de un empleado, debe estar presente un Delegado Sindical (Steward), el Delegado Principal o un representante del Sindicato, o el empleado, a menos que se nieguen a estar."
+   ],
+   "tip": "Revisar un casillero sin un delegado ni el empleado presente (si nadie se negó a estar) es una violación clara del Artículo 12."
+  },
+  "art-13": {
+   "t": "Uniformes y Código de Vestimenta",
+   "b": [
+    "Los uniformes que exige el Empleador, de la misma tela, color y estilo, se deben dar y lavar sin costo. Los esmóquines, pantalones o faldas negras, camisas o blusas blancas, zapatos negros, corbatines, etc. no son \"uniformes\" automáticamente, a menos que la práctica pasada los haya hecho uniforme.",
+    "Los empleados pueden llevar un botón oficial del Sindicato mientras trabajan. El Hotel fija códigos de vestimenta y normas de aseo razonables, y el Empleador lava sin costo los uniformes de banquetes long-end."
+   ]
+  },
+  "art-14": {
+   "t": "Antigüedad",
+   "b": [
+    "La antigüedad en el hotel empieza después del período de prueba y cuenta desde la fecha de contratación. Se da crédito completo a quien trabaja 20 horas o más por semana o es long-end de banquetes; medio crédito a quien trabaja menos de 20 horas por semana. La antigüedad por clasificación en el departamento decide la escogida de vacaciones, días libres y turnos.",
+    "Si se reducen las horas, un empleado de más antigüedad programado con menos de 40 horas puede desplazar (bump) a un empleado de menos antigüedad (el de menos antigüedad departamental en esa clasificación) para llegar a 40 horas, avisando a su gerente dentro de los 4 días de publicado el horario.",
+    "En un despido temporal (layoff), el empleado afectado puede: (1) desplazar a un empleado de menos antigüedad en una clasificación donde tenga experiencia previa satisfactoria; (2) solicitar cualquier puesto abierto publicado; o (3) aceptar el layoff. El regreso (recall) es en orden inverso al layoff.",
+    "Se pierde la antigüedad por: renunciar; despido con causa justa; no regresar dentro de 5 días de un aviso de regreso; más de 30 meses seguidos en layoff; aceptar otro empleo durante una licencia; no regresar de una licencia como estaba programado; o trabajar 6 meses o más en un puesto fuera de la unidad de negociación (durante ese tiempo la antigüedad se congela, no vuelve a cero)."
+   ],
+   "tip": "En un layoff o un recorte de horas, explíquele al empleado las tres opciones (desplazar, solicitar otro puesto o aceptar el layoff). No deje que la gerencia lo presente como una sola opción."
+  },
+  "art-15": {
+   "t": "Puestos Vacantes",
+   "b": [
+    "Los puestos vacantes de la unidad de negociación se deben publicar por lo menos 5 días, con clasificación, pago y horario, antes de que apliquen las obligaciones de contratación externa de los Artículos 4 y 54. Se prefiere la promoción interna a la contratación de afuera.",
+    "Los empleados entregan solicitudes por escrito; el solicitante calificado de más antigüedad se queda con el puesto (el Empleador también puede decidir no llenarlo). Un empleado rechazado puede pedir una reunión para hablar de la decisión.",
+    "Un empleado transferido o promovido tiene un período de prueba de hasta 30 días sin perder sus derechos de antigüedad en el hotel si no le funciona, y en general no puede solicitar otro puesto por 6 meses después de conseguir uno."
+   ]
+  },
+  "art-16": {
+   "t": "Tableros de Anuncios",
+   "b": [
+    "El Hotel da un tablero para avisos oficiales del Sindicato (reuniones, elecciones, actividades sociales). Si está detrás de un vidrio protector, el Sindicato recibe una llave."
+   ]
+  },
+  "art-17": {
+   "t": "Visitas de Representantes del Sindicato",
+   "b": [
+    "Los agentes de negocios autorizados del Sindicato pueden visitar en horas de trabajo para investigar quejas o hacer asuntos del Sindicato, después de avisar a la gerencia que están presentes. No pueden interrumpir a los empleados del comedor durante el servicio de comidas ni tener conversaciones largas en áreas públicas, y no pueden visitar los pisos de habitaciones de huéspedes, excepto un delegado en Housekeeping, a quien deben dejar disponible cuando se pida.",
+    "Ningún representante del Empleador puede seguir o vigilar a un representante del Sindicato dentro del hotel."
+   ]
+  },
+  "art-18": {
+   "t": "Disciplina y Despido",
+   "b": [
+    "La disciplina, la suspensión o el despido requieren causa justa, y se aplica la disciplina progresiva siempre que corresponda.",
+    "Salvo una suspensión mientras se investiga (cuando el despido es posible) o una suspensión por ausentismo, la suspensión no se cumple hasta después de la reunión del Paso 1 de la queja: el empleado sigue trabajando (y cobrando) hasta entonces.",
+    "Si el empleado lo pide, un delegado sindical u otro representante del Sindicato debe estar presente en una entrevista disciplinaria o en una entrevista de investigación que el empleado razonablemente crea que puede llevar a disciplina. Es la protección más importante del miembro durante una investigación: tiene que pedirla, así que recuérdeselo.",
+    "La disciplina con más de 24 meses desde la fecha en que se presentó la queja no se puede usar contra el empleado en arbitraje (salvo para impugnar su credibilidad); lo mismo aplica a los reconocimientos usados en defensa del empleado. Las copias de la disciplina van al Sindicato. Los avisos de advertencia solo se pueden dar en el trabajo, en horas de trabajo.",
+    "No se puede disciplinar a un empleado por usar hasta 6 días PPT no programados en un período, siempre que haya llamado correctamente para avisar la ausencia. Esta protección no cubre las ausencias sin programar en un feriado."
+   ],
+   "tip": "Dos cosas que revisar en cada caso de disciplina: (1) ¿el empleado pidió un delegado en la entrevista de investigación, y si no, se le ofreció? (2) si es una suspensión (no mientras se investiga ni por ausentismo), ¿ya la hicieron cumplir antes de la reunión del Paso 1?"
+  },
+  "art-19": {
+   "t": "Derechos de la Gerencia",
+   "b": [
+    "La gerencia conserva el derecho exclusivo de dirigir al personal (contratar, promover, transferir, despedir temporalmente, despedir y disciplinar con causa justa; asignar trabajo y fijar horarios; fijar niveles de servicio, normas de calidad y procedimientos), sujeto a los términos expresos de este Contrato. Los derechos nombrados son una descripción, no un límite a la autoridad general de la gerencia."
+   ]
+  },
+  "art-20": {
+   "t": "Procedimiento de Quejas (Grievances)",
+   "b": [
+    "Una queja se debe presentar por escrito dentro de los 13 días del incidente, o dentro de los 13 días desde que la persona razonablemente debió saberlo. Debe decir los hechos, el artículo o los artículos que se creen violados y el remedio que se pide, y la debe firmar un delegado u otro oficial del Sindicato.",
+    "Paso 1: El Director de Recursos Humanos y/o el Jefe de Departamento se reúne con el empleado y el delegado o Agente de Negocios, tratando de reunirse dentro de los 15 días de presentada la queja. El Hotel debe responder por escrito dentro de los 5 días hábiles de recibida la queja; si no responde, cuenta como rechazo.",
+    "Paso 2: Si no se resuelve, el Sindicato presenta la queja al Gerente (o a quien él designe) dentro de los 5 días hábiles después del Paso 1, para seguir discutiéndola. El Hotel otra vez debe responder por escrito dentro de 5 días hábiles; otra vez, si no responde, es un rechazo.",
+    "Paso 3 (Arbitraje): Si todavía no se resuelve, el asunto puede ir a arbitraje dentro de los 20 días después de la respuesta del Paso 2, con copia de la solicitud al Empleador. Si se pierde la fecha límite de cualquier paso, la queja se cierra con la última respuesta dada. Los árbitros salen de un panel rotativo fijo de cuatro (por medio de Labor Relations Connection); el árbitro está obligado por los términos del contrato y no los puede cambiar."
+   ],
+   "tip": "El plazo de 13 días para presentar es la fecha límite más importante del contrato: corre desde que la persona supo o razonablemente debió saber, no necesariamente desde el día del incidente. Si tiene dudas, presente temprano y deje que el fondo del caso se resuelva en el Paso 1. Use la pestaña del Reloj de Quejas para seguir cada fecha límite de un caso."
+  },
+  "art-21": {
+   "t": "Relaciones con los Huéspedes",
+   "b": [
+    "Los empleados deben mostrar siempre respeto y cortesía a los huéspedes. Las faltas traen disciplina progresiva, o despido inmediato si la conducta es muy grave."
+   ]
+  },
+  "art-22": {
+   "t": "Servicio de Jurado",
+   "b": [
+    "Se paga el salario normal los primeros 3 días de servicio de jurado. Después, el Hotel paga la diferencia entre lo que paga el jurado y la tarifa normal del empleado por los días de trabajo programados que pierda. Se necesita el comprobante de jurado para el pago, y el empleado debe avisar a su supervisor dentro de una semana de recibir la citación."
+   ]
+  },
+  "art-23": {
+   "t": "Trabajos de Construcción",
+   "b": [
+    "Las obras grandes de construcción o renovación de más de $2,000 en el Hotel las deben hacer empleados del propio Empleador o contratistas cubiertos por un contrato colectivo. Si no hay un contratista sindicalizado disponible a tiempo, a los empleados de contratistas no sindicalizados se les debe pagar por lo menos los niveles de salario y beneficios de la ley Davis-Bacon, y el Sindicato puede pedir verificar la nómina."
+   ]
+  },
+  "art-24": {
+   "t": "No Huelga ni Cierre Patronal",
+   "b": [
+    "Durante la vigencia del Contrato, el Hotel no hace cierres patronales (lockouts), y el Sindicato y los empleados no hacen huelgas, trabajo lento, piquetes ni interferencias con el trabajo, con una excepción limitada: una huelga legal contra un subcontratista o arrendatario que hace trabajo que antes hacían miembros de la unidad, con 30 días de aviso por escrito."
+   ]
+  },
+  "art-25": {
+   "t": "Invalidez",
+   "b": [
+    "Si se determina que una disposición es inválida o ilegal, el Contrato se modifica para corregirla o quitarla, pero el resto del contrato sigue en plena vigencia."
+   ]
+  },
+  "art-26": {
+   "t": "Pago por Funeral",
+   "b": [
+    "Hasta 3 días seguidos pagados por la muerte de un familiar cercano (padre o madre, padrastro o madrastra, cónyuge, pareja de hecho, hijo o hija, hijastro o hijastra, hermano o hermana, o abuelo o abuela). Un servicio de memoria o recordación dentro de los 90 días de la muerte también cuenta como \"funeral\" para esto."
+   ]
+  },
+  "art-27": {
+   "t": "Sucesor",
+   "b": [
+    "Si el Hotel se vende, se traspasa o cambia su forma de propiedad, el Empleador debe conseguir una promesa por escrito del sucesor de asumir este Contrato y quedarse con los empleados actuales de la unidad (sujeto a cambios en el nivel de personal), y debe guardar los registros I-9 para el sucesor.",
+    "Cuando el Dueño y el Operador del Hotel son entidades distintas, el Dueño debe asegurarse de que cualquier operador o contrato de administración futuro exija asumir el contrato colectivo y quedarse con los empleados, y debe avisar al Sindicato con anticipación de cualquier transacción que traspase el control.",
+    "El Empleador no puede usar contratos o arrendamientos de espacios del hotel para dividir o achicar la unidad de negociación fuera de los términos de este Contrato (incluidas sus reglas de subcontratación). Hay reglas especiales si la propiedad cambia por bancarrota o una transacción involuntaria tipo ejecución hipotecaria: en algunos de esos casos se puede suspender la cláusula de no huelga. Estas obligaciones del sucesor siguen vigentes un año después del vencimiento del Contrato."
+   ]
+  },
+  "art-28": {
+   "t": "No Discriminación",
+   "b": [
+    "No hay discriminación en salarios, horas o condiciones de trabajo por raza, color, credo, origen nacional, discapacidad, religión, condición de veterano, sexo, orientación sexual, afiliación o actividad sindical, edad o cualquier otra condición protegida por la ley."
+   ]
+  },
+  "art-29": {
+   "t": "Acoso Sexual / Acoso y Violencia en el Trabajo",
+   "b": [
+    "No se tolera el acoso ni la violencia en el trabajo en ningún hotel, y pueden llevar a disciplina hasta el despido inmediato. Esto cubre lenguaje abusivo o amenazante, conducta que crea un ambiente de trabajo hostil, violencia en el trabajo y acoso sexual (incluido el basado en la orientación sexual), venga de supervisores, compañeros o huéspedes.",
+    "El Hotel debe programar cada año un programa de concientización sobre acoso sexual (a más tardar en diciembre) para todos los empleados y supervisores, consultando con el Sindicato.",
+    "El Empleador debe dar prioridad a cualquier queja que tenga que ver con acoso sexual."
+   ],
+   "tip": "Las quejas de acoso pasan al frente de la fila: márquelas como prioridad en cuanto se presenten y cite el Artículo 29 de forma explícita."
+  },
+  "art-30": {
+   "t": "Empleados en Período de Prueba",
+   "b": [
+    "El período de prueba es de 60 días calendario para todos los empleados. Durante la prueba, el Hotel puede disciplinar o despedir a su sola discreción: el empleado no tiene acceso al procedimiento de quejas ni al arbitraje por esa acción."
+   ],
+   "tip": "Confirme siempre la fecha real de contratación y cuente los 60 días con exactitud: un despido aunque sea un día después del período de prueba no está excluido del procedimiento de quejas."
+  },
+  "art-31": {
+   "t": "Comunicación",
+   "b": [
+    "Las reglas de la casa y los anuncios de puestos se deben dar en hasta 4 idiomas principales, según haga falta para comunicarse bien con el personal de ese hotel."
+   ]
+  },
+  "art-32": {
+   "t": "Salud y Seguridad",
+   "b": [
+    "El Empleador debe dar un ambiente de trabajo seguro y sano; los empleados deben seguir reglas de seguridad razonables. Las quejas de salud y seguridad se atienden con prioridad.",
+    "Un empleado puede negarse a una tarea que razonablemente y de buena fe crea que es inusualmente peligrosa, después de avisar primero a la gerencia y darle la oportunidad de corregir la condición. No lo pueden disciplinar ni tomar represalias por negarse de buena fe, pero negarse sin una creencia razonable y de buena fe sí puede justificar disciplina.",
+    "Se deben mantener desfibriladores en el hotel, con reuniones anuales entre el Sindicato y el Hotel sobre su mantenimiento, inspección y capacitación; el Hotel debe dar 30 días de aviso antes de quitarlos."
+   ],
+   "tip": "Para que una negativa por seguridad esté protegida, el empleado primero tiene que haber avisado a la gerencia del peligro específico y darle una oportunidad real de corregirlo. Documente ese orden de los hechos."
+  },
+  "art-33": {
+   "t": "Seguridad de los Empleados",
+   "b": [
+    "Los empleados asignados solos en una habitación de huésped reciben sin costo un dispositivo de alarma de seguridad, para pedir ayuda ante un delito en curso, acoso o una emergencia. No se puede usar para rastrear al empleado ni para disciplinarlo por productividad.",
+    "El Hotel lleva una lista de huéspedes acusados de insinuaciones sexuales no deseadas o mala conducta, que se guarda por 5 años, y debe avisar a los empleados afectados antes de su turno si un huésped de la lista se está hospedando, y cambiar la asignación de un empleado si lo pide. Si una acusación contra un huésped está respaldada por un informe de policía y una declaración firmada del empleado bajo pena de perjurio, ese huésped queda vetado del Hotel por lo menos 3 años.",
+    "Ante acusaciones de agresión sexual o conducta delictiva, el Hotel debe contactar rápido a la policía, decirle al empleado que puede (pero no tiene que) dar una declaración, darle tiempo pagado para hacerlo y cooperar con la investigación. No puede haber represalias por ejercer los derechos de este artículo."
+   ]
+  },
+  "art-34": {
+   "t": "Protección del Embarazo",
+   "b": [
+    "Si se pide, el Empleador da acomodo razonable por embarazo, parto o condiciones relacionadas: descansos más largos o adicionales, tiempo libre para recuperarse, traslado temporal a trabajo más ligero o menos peligroso, reorganización del trabajo, un espacio privado para extraer leche, ayuda con trabajo físico, o un horario modificado. Esto corre al mismo tiempo que otras licencias protegidas a las que el empleado tenga derecho."
+   ]
+  },
+  "art-35": {
+   "t": "Tiempo Personal Pagado (PPT)",
+   "b": [
+    "Los empleados con 1 año o más de servicio, activos al 1 de diciembre, reciben hasta 48 horas de PPT por año de beneficios. Los empleados con menos de 12 meses acumulan 1 hora por cada 30 horas trabajadas, con un tope de 40 horas, y la pueden usar después de 90 días de empleo. El PPT está hecho para cumplir con la ley de Tiempo de Enfermedad de Massachusetts (M.G.L. c.149 §148C); el Hotel no debe más tiempo de enfermedad pagado que lo que se da aquí.",
+    "Cambio a dinero: el PPT acumulado sin usar entre 80 y 160 horas se puede cobrar al 50% de su valor; por encima de 160 horas, al 100%.",
+    "Las solicitudes hechas 24 horas o más antes de que se publique el horario reciben respuesta inmediata; las hechas con menos aviso reciben respuesta dentro de 2 días. Las solicitudes se atienden en orden de llegada; si dos empleados piden el mismo día y el negocio no permite los dos, decide la antigüedad. El Hotel no puede negar el PPT sin una razón válida.",
+    "Cuando se usa como licencia por enfermedad bajo la ley de Massachusetts, aplican las reglas normales de MGL c.149 §148C: aviso por adelantado si se puede prever, el procedimiento normal de llamar si no, y solo se puede exigir documentación cuando el empleado está fuera por enfermedad más de 24 horas programadas seguidas. No puede haber discriminación ni represalias por pedir o usar PPT ni por plantear una inquietud sobre esta política. \"Familiar\" incluye al hijo o hija del empleado (incluidos hijastros, hijos de crianza o bajo tutela legal), cónyuge, padre o madre, padrastro o madrastra, o padre o madre del cónyuge."
+   ],
+   "tip": "Este es el artículo detrás de la pregunta sobre documentación médica: solo se puede exigir una nota del médico cuando la ausencia pasa de 24 horas programadas seguidas. Faltar un solo turno no llega a ese límite; si la gerencia pide documentación por una ausencia de un día, vale la pena oponerse bajo el Artículo 35 y M.G.L. c.149 §148C."
+  },
+  "art-36": {
+   "t": "Camareras de Habitación",
+   "b": [
+    "Ninguna Camarera de Habitación tiene que limpiar más de 15 habitaciones sin pago extra (0.5 veces su tarifa por hora por cada habitación pasada de 15, dentro del día de 8 horas; cualquier trabajo después de 8 horas se paga a tiempo y medio). Las habitaciones extra se deben repartir de forma equitativa.",
+    "La cuota de 15 habitaciones baja 1 habitación por 7 dobles-dobles en una asignación (2 habitaciones por 10 dobles-dobles), y 1 habitación por 10 salidas (checkouts) (2 por 11 y 3 por 12 salidas).",
+    "La limpieza especial por vómito o heces paga $25 extra por habitación. El pago por catre es $1.90 y sube con el tiempo (el texto del contrato muestra aumentos hasta $3.00 para el 1/1/21 en una tabla antigua; confirme con el Sindicato la tarifa actual por catre). Las propinas dejadas en las habitaciones son solo de la camarera que limpió esa habitación.",
+    "Las habitaciones \"compradas\" o extra que se venden a las Camareras tienen un tope que baja como proporción de las habitaciones ocupadas; vender por encima del tope le cuesta al Hotel $5 por habitación, que se paga al Fondo de Cuidado de Niños y Mayores. El Hotel no puede tener un programa que salte la limpieza diaria de habitaciones a cambio de un incentivo para el huésped."
+   ],
+   "tip": "Este es el artículo detrás de la queja clásica de 'carga de trabajo excesiva' ligada al número de habitaciones. Para quejas de carga de trabajo fuera de la cuenta de habitaciones (por ejemplo, falta de personal o tiempos imposibles), normalmente conviene citar también el lenguaje general de carga de trabajo excesiva del Artículo 39."
+  },
+  "art-37": {
+   "t": "Housepersons de Housekeeping",
+   "b": [
+    "Los housepersons reciben el mismo pago que las Camareras de Habitación por armar catres, en las mismas circunstancias."
+   ]
+  },
+  "art-38": {
+   "t": "Botones",
+   "b": [
+    "A los botones, maleteros y porteros no se les puede asignar trabajo de housekeeping, de patio o de portero de lobby (salvo por práctica pasada existente). Se les paga la tarifa de catre de housekeeping cuando arman catres.",
+    "Aplica una tabla de tarifas por servicio a grupos (mínimos): $5 por huésped a la entrada o salida, $5 por habitación por artículos pequeños, $4 por bolsa o sobre de regalo genérico, $5 por bolsa de regalo personalizada, $20 por carrito en mudanzas de eventos, $4 por entrega de tienda. Los que no son huéspedes pueden guardar maletas por $5 por maleta, repartido entre los botones del turno.",
+    "Según una carta adicional (side letter), el trabajo nocturno de Botones y Puerta lleva un diferencial de $3 por hora más $5 por cada carro estacionado (valet)."
+   ]
+  },
+  "art-39": {
+   "t": "Condiciones Generales",
+   "b": [
+    "No se le puede bajar la tarifa por hora a ningún empleado por causa de este Contrato. Un empleado que trabaja temporalmente en una clasificación más alta cobra el mínimo de esa clasificación; si lo pasan temporalmente a una clasificación más baja por conveniencia del Empleador, conserva su tarifa normal.",
+    "El Sindicato puede presentar queja y llevar a arbitraje las cargas de trabajo excesivas. Reglas de propinas: no se puede obligar a ningún empleado a devolver propinas a otro empleado ni al Empleador, aunque se permite compartir propinas de forma voluntaria (por ejemplo, meseros que dan propina a los ayudantes). Los objetos perdidos se etiquetan, se guardan y pasan a quien los encontró después de 12 meses sin reclamar, según la ley del estado."
+   ],
+   "tip": "Esta es la cláusula general para quejas de carga de trabajo: es la cita correcta cuando el nivel de personal, el tamaño de las estaciones o la acumulación de tareas hacen un trabajo excesivamente pesado, aun fuera de la cuenta de habitaciones del Artículo 36. Documente el antes y el después (número de personal, cubiertos, estaciones) de la forma más concreta posible al armar este tipo de queja."
+  },
+  "art-40": {
+   "t": "Licencias",
+   "b": [
+    "Una licencia por escrito (hasta 3 meses, que se puede extender) conserva todos los derechos de antigüedad al regresar al puesto anterior, siempre que el empleado regrese a tiempo y no haya tomado otro empleo. Se requiere una semana de aviso de la intención de regresar.",
+    "Se respeta la ley FMLA según sus términos. Los empleados con 1 año o más de servicio reciben 6 semanas pagadas de licencia de maternidad después del parto, y 2 semanas pagadas de licencia parental por el nacimiento de un hijo de su cónyuge (para usar dentro de los 60 días del nacimiento).",
+    "La licencia militar USERRA está protegida, con contribuciones a los fondos de beneficios durante el primer año de servicio y contribuciones de pensión retroactivas al regresar. Hay licencia sindical para hasta 4 empleados a la vez (máximo 1 por departamento, máximo 1 año, máximo 3 veces por año calendario), con 2 semanas de aviso."
+   ]
+  },
+  "art-41": {
+   "t": "Cálculo del Pago de Beneficios",
+   "b": [
+    "El pago de vacaciones, feriados, enfermedad, jurado y funeral para meseros, botones, maleteros, capitanes de botones y porteros se calcula con la tarifa por hora actual de Camarera de Habitación."
+   ]
+  },
+  "art-42": {
+   "t": "Delegados Sindicales (Stewards)",
+   "b": [
+    "El Sindicato puede nombrar hasta 8 delegados sindicales (más si hace falta para acceso por idioma). El Hotel debe reconocer a los delegados y tratarlos con el respeto debido a los representantes de los empleados, y se le debe informar por escrito quiénes son.",
+    "Cada delegado recibe 2 días libres pagados al año para capacitación, sin dar tiempo libre a más de 2 delegados por clasificación a la vez."
+   ]
+  },
+  "art-43": {
+   "t": "Departamento de Banquetes",
+   "b": [
+    "Los meseros, bartenders, servidores de café y barpersons de banquetes long-end (fijos) son empleados regulares con todos los derechos del contrato, y reciben su horario con 72 horas de aviso, salvo emergencias o necesidades del cliente o del negocio fuera del control del Hotel. Los empleados de la Lista Preferida tienen prioridad para puestos long-end antes que contrataciones de afuera.",
+    "Las contribuciones a los Fondos de Salud, Legal, Educación y Vivienda para los empleados long-end se basan en 120 horas al mes; las de Pensión en 135 horas al mes, todo el año.",
+    "Propina: un mínimo de 15% sobre los cargos de comida y bebida de los eventos (sube a 18% el 9/1/26); un mínimo de 15% sobre el licor, repartido 14.45% bartender / 2.55% barperson (sube a 17%, repartido 15.3% / 2.7%, el 9/1/26). El Sindicato puede pedir el desglose del reparto de propinas y revisar los cheques de banquetes.",
+    "El trabajo extra de banquetes se reparte por el propio sistema de referidos o lista de llamada del Hotel, después de los empleados long-end y de la Lista Preferida; este sistema de referidos no está sujeto al procedimiento de quejas. Los meseros trabajan por rotación (\"rueda\") para desayunos, almuerzos, cenas y recepciones."
+   ],
+   "tip": "Como Mesero o Bartender de Banquetes, usted ya conoce bien las reglas de rotación y de la lista de referidos. Recuerde que el sistema de lista de llamada o referidos en sí está excluido expresamente del procedimiento de quejas, aunque el aviso de 72 horas y las reglas de reparto de propina sí se pueden reclamar por completo."
+  },
+  "art-44": {
+   "t": "Asistentes de Casa de Banquetes (Banquet House Attendants)",
+   "b": [
+    "Dentro de los 120 días de la ratificación, el Hotel y el Sindicato debían reunirse y negociar pautas de personal y horarios para los Banquet House Attendants."
+   ]
+  },
+  "art-45": {
+   "t": "Comité de Prácticas Locales",
+   "b": [
+    "Cualquiera de las partes puede pedir un comité conjunto (con igual número de representantes del Hotel y del Sindicato, coordinado por Recursos Humanos) para resolver prácticas en disputa fuera del proceso de quejas. Las recomendaciones acordadas van al Gerente General para su aprobación; cualquier cosa que requiera cambiar el contrato colectivo va al Presidente del Sindicato y al Hotel para su aprobación."
+   ]
+  },
+  "art-46": {
+   "t": "Uso de Alcohol y Drogas",
+   "b": [
+    "Se exige una prueba cuando hay causa razonable para creer que hay intoxicación, después de una lesión en el trabajo que necesita tratamiento en el hospital, después de un accidente que causa lesiones a otros o más de $10,000 en daños a la propiedad, o como parte de un acuerdo de última oportunidad.",
+    "Usar un medicamento recetado no es en sí una falta, pero los empleados deben consultar a Recursos Humanos si un medicamento podría afectar su capacidad para trabajar. Negarse, no poder dar la muestra o alterarla cuenta como una prueba fallida.",
+    "El Hotel puede despedir en los casos que corresponda, pero un empleado que falla una prueba puede volver a trabajar después de una evaluación y referido por Modern Assistance Programs (u otro proveedor acordado), consultando con el Sindicato. Se debe avisar al Sindicato de inmediato cada vez que se piense hacer una prueba."
+   ]
+  },
+  "art-47": {
+   "t": "Servicio Lateral",
+   "b": [
+    "La gerencia puede usar un breve \"servicio lateral\" para atender necesidades de los huéspedes, pero no debe convertirse en una combinación permanente de puestos ni en un plan de uso cruzado. Los supervisores solo pueden hacer trabajo de la unidad de negociación para: servicio lateral; emergencias reales; capacitación (no para evitar crear puestos ni reemplazar a un empleado actual); o introducir métodos o procedimientos nuevos."
+   ],
+   "tip": "Si un supervisor hace con regularidad trabajo de la unidad fuera de estas cuatro razones limitadas, o el servicio lateral se volvió una práctica fija en vez de un arreglo breve, se puede presentar queja bajo el Artículo 1 y este artículo juntos."
+  },
+  "art-48": {
+   "t": "Subcontratación",
+   "b": [
+    "Si el Hotel decide subcontratar trabajo de la unidad de negociación (en lugar de cerrar permanentemente esa parte de la operación), debe dar al Sindicato 90 días de aviso por escrito y organizar una reunión entre el Sindicato y el nuevo operador durante ese período.",
+    "El Hotel sigue siendo empleador conjunto con el subcontratista, y los empleados siguen cubiertos por este Contrato. Si las partes no llegan a un acuerdo, cualquiera puede pedir mediación no vinculante del FMCS. A solicitud, el Hotel debe negociar el efecto de la subcontratación sobre los empleados desplazados."
+   ]
+  },
+  "art-49": {
+   "t": "Inmigración",
+   "b": [
+    "Ningún empleado pierde antigüedad, salario ni beneficios solo por un cambio de nombre o de número de Seguro Social (SSN), siempre que el nuevo SSN sea válido y el empleado siga autorizado para trabajar. No se toma ninguna acción adversa solo por estar en un proceso de inmigración mientras el empleado esté autorizado para trabajar.",
+    "El Hotel debe avisar al Sindicato de inmediato sobre una carta de no coincidencia (no-match), un contacto del DHS, o una orden de registro o arresto o una citación sobre un empleado cubierto, y dar al menos 3 días de aviso por escrito antes de permitir una inspección del I-9 (salvo que una orden o citación exija otra cosa). No puede guardar copias de documentos de identidad o de autorización de trabajo y, en general, no puede usar E-Verify ni verificaciones similares con empleados que ya pasaron el período de prueba, salvo que la ley lo exija.",
+    "Los empleados tienen hasta 5 días sin pago al año para procesos del DHS que los afecten a ellos o a su familia inmediata. Si se despide a alguien por no probar su autorización de trabajo, se le reincorpora con su antigüedad anterior si presenta la autorización correcta dentro de 12 meses (o se le recontrata sin antigüedad dentro de 12 meses adicionales, con un nuevo período de prueba).",
+    "Se proporcionan intérpretes (personal del Hotel, o del Sindicato si no hay) para empleados con dominio limitado del inglés durante entrevistas de investigación de disciplina o despido. Al hacerse ciudadano de EE. UU., el empleado recibe un día feriado personal pagado. Los empleados que pierden su estatus DACA/DAPA/TPS tienen 5 años para recuperar la autorización de trabajo y deben regresar dentro de 6 meses de recuperarla (desplazando al empleado con menos antigüedad en su antigua clasificación)."
+   ],
+   "tip": "En cuanto una carta de no coincidencia, una consulta del DHS o una orden relacionada con inmigración toque a un miembro, este artículo exige que el Empleador avise al Sindicato. Si te enteras de manera informal antes de que llegue el aviso oficial, vale la pena darle seguimiento directamente."
+  },
+  "art-50": {
+   "t": "Diversidad",
+   "b": [
+    "El Empleador se compromete a una fuerza laboral diversa y a un alcance activo que refleje el área metropolitana de Boston, incluyendo un Grupo de Trabajo Municipal sobre Diversidad en la Industria Hotelera, un Ombudsperson elegido en conjunto y un Comité de Diversidad del Hotel que revisa los datos de contratación y ascensos frente a los parámetros de la ciudad."
+   ]
+  },
+  "art-51": {
+   "t": "Tecnología",
+   "b": [
+    "El Hotel debe dar 30 días de aviso antes de actualizar tecnología existente, y 165 días de aviso antes de introducir tecnología nueva que reemplace o cambie de manera sustancial el trabajo de la unidad de negociación. Si el Sindicato pide negociar (dentro de 15 días del aviso), sigue un proceso estructurado: 20 días para que el Hotel entregue la información pedida, luego 50 días de negociación y luego mediación si hace falta. El Hotel no puede implementar durante ese proceso, pero puede seguir adelante una vez que se cumpla el proceso de 165 días y de negociación.",
+    "Los empleados desplazados por tecnología nueva tienen 24 meses de derecho a ser llamados de vuelta a su antigua clasificación, preferencia de contratación para otras vacantes (incluso en otras propiedades Omni del estado), 6 meses de aportes continuos a UNITE HERE Health, ningún nuevo período de prueba al regresar y, si no se les reemplea dentro de los 24 meses, un paquete de indemnización negociado."
+   ]
+  },
+  "art-52": {
+   "t": "Encarcelamiento y antecedentes penales",
+   "b": [
+    "Un empleado que no puede presentarse a trabajar solo porque está detenido por el gobierno no es disciplinado ni despedido por eso, siempre que avise al Empleador de la detención y su duración esperada y solicite la licencia disponible (usando vacaciones acumuladas y luego PPT para los días perdidos).",
+    "Quien es arrestado o encarcelado y sale dentro de 60 días regresa al trabajo sin perder antigüedad, si el puesto no se ha llenado. Este derecho de regreso de 60 días no aplica a cargos de delito grave (felony), delitos sexuales u otros cargos igual de serios cuando la naturaleza del delito y del trabajo justificarían un despido inmediato con causa justa. Si los cargos se retiran después o el resultado es \"no culpable\", y el empleado puede regresar entre 60 días y 2 años después de que empezó la ausencia, recibe la próxima vacante en su clasificación con su antigüedad anterior restituida (si es condenado, el regreso queda a discreción del Empleador).",
+    "Las decisiones de contratación y empleo no pueden depender del historial de crédito. Las preguntas sobre antecedentes penales y las verificaciones de antecedentes están prohibidas antes de una oferta de empleo condicional; después de la oferta, el Empleador solo puede considerar condenas, con una evaluación individual (naturaleza del delito, tiempo transcurrido, relación con el trabajo)."
+   ]
+  },
+  "art-53": {
+   "t": "Alimentos y bebidas",
+   "b": [
+    "El personal de reparto de comida de terceros no tiene permitido subir a los pisos de huéspedes."
+   ]
+  },
+  "art-54": {
+   "t": "Capacitación y reempleo de trabajadores",
+   "b": [
+    "En despidos permanentes (eliminación indefinida de una clasificación, o reducción de puestos sin plan de restituirlos dentro de 12 meses), los empleados afectados pasan a una Lista de Recontratación y Recapacitación de Trabajadores.",
+    "Opciones de indemnización: Opción 1, $3,000 por año de servicio más 6 meses de aportes de Bienestar y Pensión, pero sin derecho a ser llamado de vuelta; Opción 2, $1,500 por año de servicio más 6 meses de aportes de Bienestar y Pensión, más 30 meses de derecho a ser llamado de vuelta (y lugar en la Lista de Recontratación).",
+    "Las nuevas vacantes en otras operaciones del Empleador en Boston, Cambridge o Everett se llenan desde la Lista de Recontratación en este orden: (1) antigüedad en la Compañía, (2) antigüedad en la clasificación, (3) fecha del certificado de capacitación de la clasificación."
+   ]
+  },
+  "art-55": {
+   "t": "Terminación",
+   "b": [
+    "El Contrato está vigente hasta la medianoche del 31 de agosto de 2028 y se renueva automáticamente de año en año después, salvo que una de las partes dé al menos 60 días de aviso para terminarlo o modificarlo antes de la fecha de vencimiento (o de cualquier 31 de agosto posterior)."
+   ]
+  },
+  "art-AppA": {
+   "t": "Tabla de Salarios",
+   "b": [
+    "Escala completa de salarios mínimos por hora por clasificación en seis fechas de vigencia (del 1/9/23 al 1/3/28). Ve la pestaña Tabla de Salarios para la tabla completa con búsqueda, incluidas tus propias clasificaciones como Mesero de Banquetes y Bartender de Banquetes."
+   ]
+  },
+  "art-AppB": {
+   "t": "Carta de Acuerdo",
+   "b": [
+    "Los acuerdos aparte del contrato de 2018 a 2022 que no han sido revocados siguen plenamente vigentes durante este Contrato, salvo que el Sindicato y el Hotel acuerden juntos modificarlos o revocarlos."
+   ]
+  },
+  "art-AppC": {
+   "t": "Procedimiento de neutralidad y verificación de tarjetas para hoteles adquiridos",
+   "b": [
+    "Establece el proceso para organizar a los empleados de un hotel recién adquirido: neutralidad del Hotel, ninguna coerción de ninguna de las partes, una revisión de tarjetas por una persona aceptable para ambos para confirmar el apoyo de la mayoría (en lugar de una elección de la NLRB), y arbitraje vinculante acelerado para disputas sobre este procedimiento, con árbitros nombrados (Robert O'Brien, luego Larry Holden)."
+   ]
+  },
+  "art-AppD": {
+   "t": "Carta del Propietario sobre sucesores",
+   "b": [
+    "Una carta de Omni Hotels Corporation (como Propietario del edificio) al presidente del Local 26, Brian Lang, que se compromete a que, si el Operador o la entidad administradora cambia alguna vez, el reemplazo debe asumir el Contrato Colectivo y mantener a los empleados actuales, y que esta obligación sigue vigente tras una venta o cambio de propietario, con cumplimiento por arbitraje vinculante."
+   ]
+  },
+  "art-SideLetter": {
+   "t": "Clasificaciones y otros acuerdos",
+   "b": [
+    "Las clasificaciones de cocina (Producción, Banquetes, Especialidad/Cocinero de Banquetes 2, Pastelería, Cafetería) pueden desplazar dentro de las clasificaciones de cocina según la antigüedad en el hotel si tienen menos de 40 horas programadas. Las clasificaciones de salón son Bartender de Barra, Mesero y Ayudante de Mesero (Busser), cada una con un \"local base\" (actualmente Last Hurrah, Parker's Bar y Parker's Restaurant) para la programación, con reglas para tomar turnos en otros locales una vez que los meseros del local base llegan a 40 horas.",
+    "Las estaciones de corte (carving) pagan un mínimo de $75 (o el 50% del cargo si pasa de $150). Un Supervisor de Stewarding o de Houseperson de Banquetes recibe un diferencial de $1 por hora sin convertirse en una clasificación aparte. El personal de servicio de Banquetes y los Meseros de Café reciben $9.40 por hora, ajustado con el aumento de cada año del contrato. El trabajo nocturno de Botones y Portero lleva un diferencial de $3 por hora más $5 por cada auto estacionado (valet).",
+    "Las clasificaciones de Housekeeping se definen como: Camarista (Room Attendant), Cuidado de Pisos, Encargado de Lobby, Houseman, Encargado de Lencería, Encargado de Turndown, Utilidad de Housekeeping, Limpiador Nocturno de Utilidad, Encargado de Uniformes y Encargado de Lavandería, cada una con sus tareas descritas."
+   ]
+  },
+  "art-SideLetter-2": {
+   "t": "Programación, Cafetería, Servicio a Habitaciones y otras disposiciones",
+   "b": [
+    "Programación: los horarios se publican 7 días antes de que empiece la semana de trabajo; una vez publicado, no se puede quitar a un empleado salvo a su propia petición con acuerdo del gerente; agregar horas después de publicar por un aumento de negocio no viola el contrato. Estas reglas de programación no aplican al Departamento de Banquetes, que se rige por el Artículo 43/44.",
+    "Cafetería: al menos dos turnos de Encargado de Cafetería programados cada día. Servicio a Habitaciones (In-Room Dining): al menos un mesero de room service en la mañana y uno en la tarde cada día, con horarios mínimos de servicio publicados.",
+    "Tecnología (Artículo 51): el Hotel adoptó los términos de tecnología negociados en el Hilton Boston Park Plaza. Departamento de Banquetes: un aumento del 5% al Function Pay existente, con las tarifas por hora del Artículo 43 que se adoptarán a más tardar el 15 de junio de 2025, tras terminar la renovación. Housekeeping: el Hotel no ofrecerá un programa del tipo \"Say Goodnight to Hunger\" que permita a los huéspedes rechazar la limpieza diaria de la habitación."
+   ]
+  },
+  "art-SideLetter-3": {
+   "t": "Cartas sobre la Ordenanza de Boston y la Renovación",
+   "b": [
+    "Carta sobre la Ordenanza de Boston: si Boston adopta una ordenanza de licencias o regulación hotelera que permita exenciones, el Hotel y el Sindicato cooperarán para firmar una, con cumplimiento por el proceso de quejas y arbitraje.",
+    "Carta sobre la Renovación: durante la renovación de toda la propiedad del Omni Parker House, las partes se reunirán para negociar los cambios de personal, de asignación de trabajo y de servicio que la renovación haga necesarios. Hay una tercera opción de indemnización para quien sea despedido de forma permanente en este período, la Opción 3: ningún pago de indemnización, pero solo si al empleado se le ofrece de inmediato un puesto alterno en el Omni Parker House o en el Omni Boston Hotel at the Seaport sin reducción de salario y con al menos 6 meses de elegibilidad continua para beneficios."
+   ]
+  }
+ },
+ "scen": [
+  {
+   "t": "Un gerente quiere interrogar a un miembro sobre un incidente",
+   "tag": "Disciplina · Artículo 18",
+   "sit": "Un supervisor o Recursos Humanos aparta a un miembro para preguntarle sobre una queja de un huésped, un faltante, un tema de política, cualquier cosa que pueda llevar a disciplina.",
+   "c": [
+    "El Artículo 18 da al empleado el derecho de tener presente a un delegado o representante del Sindicato en una entrevista disciplinaria, o en una entrevista de investigación que razonablemente crea que puede llevar a disciplina.",
+    "No es automático: el empleado (o tú, en su nombre, una vez que te lo pida) tiene que solicitarlo."
+   ],
+   "a": [
+    "Dile al miembro: antes de contestar preguntas, en cuanto sienta que esto puede ser disciplinario, puede decir \"Quiero que esté presente mi representante sindical\" y la gerencia debe parar y arreglarlo, o dejar la entrevista.",
+    "Si te llaman a ti, pregunta directamente a Recursos Humanos o al gerente de qué se trata la entrevista antes de que empiece.",
+    "Toma tus propias notas durante la entrevista (fechas, quién dijo qué). Las vas a necesitar si esto se convierte en una queja.",
+    "Si la entrevista ya ocurrió sin que se pidiera o se respetara la representación, esos son los hechos para una queja, no algo que puedas deshacer después. Déjalo por escrito de inmediato."
+   ]
+  },
+  {
+   "t": "Se aplica una suspensión de inmediato, antes de cualquier reunión de Paso 1",
+   "tag": "Disciplina · Artículo 18",
+   "sit": "A un empleado le dicen que se vaya a su casa con una suspensión disciplinaria que empieza hoy.",
+   "c": [
+    "Artículo 18: salvo una suspensión pendiente de investigación (cuando el despido es posible) o una suspensión relacionada con ausentismo, una suspensión no puede cumplirse hasta después de la reunión de queja de Paso 1."
+   ],
+   "a": [
+    "Primero confirma qué tipo de suspensión es. Las suspensiones pendientes de investigación y las de ausentismo son las dos excepciones que SÍ pueden cumplirse de inmediato.",
+    "Si no es ninguna de esas, dile a Recursos Humanos que la suspensión se está aplicando antes de tiempo en violación del Artículo 18 y pide que el empleado siga trabajando (y cobrando) hasta la reunión de Paso 1.",
+    "Presenta una queja el mismo día si el Hotel no lo corrige. No esperes, porque el plazo de 13 días (Artículo 20) ya corre desde la fecha de la suspensión indebida."
+   ]
+  },
+  {
+   "t": "Carga de trabajo excesiva o turno con poco personal",
+   "tag": "Carga de trabajo · Artículo 39 / 36",
+   "sit": "Un departamento tiene falta de personal crónica, las estaciones están sobrecargadas, o las habitaciones o tareas de una camarista van mucho más allá de lo que se puede hacer en el turno.",
+   "c": [
+    "El Artículo 39 permite al Sindicato presentar quejas y llevar a arbitraje las cargas de trabajo excesivas en general. Es la herramienta más amplia para quejas de personal y carga de trabajo.",
+    "El Artículo 36 tiene cálculos específicos para Camaristas (Room Attendants): no más de 15 habitaciones sin pago extra, con reducciones de la cuota por habitaciones double-double y días de muchas salidas (checkouts)."
+   ],
+   "a": [
+    "Documenta los detalles: el personal del día en cuestión frente a un día normal, los cubiertos, habitaciones o tareas asignadas, y cómo se compara con los niveles típicos o del contrato.",
+    "Pide a los miembros afectados que escriban lo que pasó con sus propias palabras mientras lo tienen fresco.",
+    "Si es un tema de Camaristas, compara primero el número de habitaciones con la cuota de 15 y las reducciones por double-double y checkouts del Artículo 36. Es el reclamo más concreto y fácil de probar.",
+    "Para otros departamentos, arma el caso del Artículo 39 sobre el patrón: ¿fue un mal día aislado o un problema de personal que se repite? Los patrones repetidos hacen una queja mucho más fuerte."
+   ],
+   "n": "Este es uno de los tipos de queja más comunes en este hotel. Un buen respaldo en papel (horarios, hojas de personal, declaraciones de miembros) hace una diferencia real en el arbitraje."
+  },
+  {
+   "t": "Piden nota del doctor por una ausencia por enfermedad de un día",
+   "tag": "PPT / Tiempo por enfermedad · Artículo 35",
+   "sit": "Un empleado avisa que está enfermo por un solo turno usando PPT, y un gerente pide documentación médica antes de aprobarlo.",
+   "c": [
+    "El Artículo 35 vincula el PPT usado como tiempo por enfermedad directamente con la ley de Tiempo por Enfermedad de Massachusetts (M.G.L. c.149 §148C). Bajo esa ley, solo se puede exigir documentación cuando el empleado falta por enfermedad más de 24 horas programadas consecutivas.",
+    "Un solo turno perdido casi nunca pasa ese límite de 24 horas consecutivas, salvo que el horario de la persona sea inusual."
+   ],
+   "a": [
+    "Pregunta a Recursos Humanos o al gerente exactamente desde qué ausencia están contando las horas. Pide por escrito el cálculo de las horas consecutivas.",
+    "Si la ausencia no pasa de 24 horas programadas consecutivas, diles que exigir documentación no tiene base en el Artículo 35 ni en M.G.L. c.149 §148C, y ponlo por escrito.",
+    "Si disciplinan o descuentan al empleado por no entregar una nota que no se podía exigir, esa es la queja. Cita juntos el Artículo 35 y el lenguaje del Artículo 18 de no disciplina por el uso correcto del PPT."
+   ],
+   "n": "Esta es una zona gris que se repite. Si tienes dudas, consigue por escrito las palabras exactas de la petición antes de responder, porque es mucho más fácil presentar una queja sobre un abuso documentado que sobre uno verbal."
+  },
+  {
+   "t": "No pagaron el feriado por una ausencia por enfermedad",
+   "tag": "Feriados · Artículo 8",
+   "sit": "Un empleado avisó que estaba enfermo cerca de un feriado y perdió el pago del feriado.",
+   "c": [
+    "Artículo 8: avisar que estás enfermo en un feriado programado, O en el último turno programado justo antes o después del feriado, sí hace perder el pago del feriado, pero el empleado igual debe recibir un día de PPT si tiene disponible."
+   ],
+   "a": [
+    "Revisa las fechas reales: ¿la ausencia fue el mismo feriado, o en el turno programado inmediatamente anterior o siguiente? Si fue cualquier otro día, la regla de pérdida no aplica y el pago se retuvo mal.",
+    "Confirma que al empleado se le ofreció PPT en lugar del pago de feriado perdido, como exige el contrato.",
+    "Si las fechas cuadran y la pérdida fue correcta, no es una queja, pero vale la pena explicárselo claramente al miembro para que entienda por qué."
+   ]
+  },
+  {
+   "t": "Cambio de horario o de día libre con poco aviso",
+   "tag": "Programación · Artículo 6",
+   "sit": "Le cambian los días libres a un miembro, o su horario publicado cambia, con solo uno o dos días de aviso.",
+   "c": [
+    "Artículo 6: el Hotel debe publicar un horario semanal fijo y dar una semana de aviso antes de cambiar los días libres de un empleado. La carta aparte sobre programación exige publicar los horarios con 7 días de anticipación y prohíbe quitar a alguien de un horario ya publicado sin que esa persona lo pida."
+   ],
+   "a": [
+    "Consigue la fecha en que se publicó el horario original y la fecha del cambio. La diferencia entre las dos es todo el caso.",
+    "Anota si el cambio fue iniciativa del Hotel o si el empleado lo pidió (la regla solo protege contra cambios no voluntarios).",
+    "Si es un cambio no voluntario con poco aviso, presenta la queja dentro de 13 días citando el Artículo 6 y la carta aparte sobre programación."
+   ]
+  },
+  {
+   "t": "El tiempo extra o los turnos extra no se rotan de forma justa",
+   "tag": "Tiempo extra · Artículo 6",
+   "sit": "Un miembro cree que el tiempo extra, los turnos extra o los turnos abiertos siempre van a las mismas personas, fuera del orden de antigüedad.",
+   "c": [
+    "El Artículo 6 fija un orden estricto para los turnos abiertos: misma clasificación con menos de 40 horas por antigüedad en el puesto, luego otras clasificaciones con menos de 40 horas por antigüedad en el hotel, luego rotación entre quienes ya tienen 40 horas.",
+    "Para el tiempo extra en particular, primero se buscan voluntarios por antigüedad en el puesto; si no hay, por antigüedad inversa."
+   ],
+   "a": [
+    "Averigua quién recibió de verdad los turnos en cuestión y sus fechas de antigüedad y clasificación, y compáralo con el orden requerido.",
+    "Si hay un patrón documentado de saltarse el orden (no solo una vez), el Artículo 6 permite al Sindicato llevar un caso de abuso demostrado directamente a arbitraje, sin pasar por los pasos anteriores de la queja."
+   ]
+  },
+  {
+   "t": "Disciplina por avisar enfermedad usando PPT",
+   "tag": "Disciplina / PPT · Artículo 18 / 35",
+   "sit": "A un empleado le hacen un reporte escrito u otra disciplina después de avisar una ausencia usando PPT.",
+   "c": [
+    "Artículo 18: no se puede disciplinar a un empleado por usar hasta 6 días de PPT no programados en un período dado, siempre que haya avisado correctamente cada vez. La única excepción: esta protección no cubre ausencias no programadas en un feriado."
+   ],
+   "a": [
+    "Cuenta las ausencias de PPT no programadas del empleado en el período que aplica. ¿Está dentro de la protección de 6 días o la pasa?",
+    "Confirma si la ausencia en cuestión cayó en un feriado (la única excepción) o en un día normal.",
+    "Confirma que el empleado de verdad siguió el procedimiento normal para avisar cada vez.",
+    "Si las tres cosas salen a favor del empleado, esta disciplina se puede reclamar directamente bajo el Artículo 18."
+   ]
+  },
+  {
+   "t": "Un supervisor hace trabajo de la unidad de negociación con frecuencia",
+   "tag": "Trabajo de la unidad · Artículo 1 / 47",
+   "sit": "Un gerente o un \"chef que trabaja\" atiende la barra, sirve, cocina en la línea o hace otro trabajo de la unidad de forma constante, no solo para cubrir un momento de mucho trabajo.",
+   "c": [
+    "El Artículo 1 limita que los supervisores hagan trabajo de la unidad de negociación; el Hotel tiene un tope de un chef que trabaja y dos supervisores de cocina que pueden hacer algo de trabajo de la unidad.",
+    "El Artículo 47 (Servicio lateral) permite que los supervisores hagan trabajo de la unidad solo por poco tiempo, en emergencias reales, para capacitar o para introducir métodos nuevos, nunca como sustituto permanente de combinar puestos o de usar personal en otras áreas."
+   ],
+   "a": [
+    "Documenta la frecuencia y la duración: ¿es una ayuda ocasional en la hora pico, o un patrón regular y programado?",
+    "Si parece una práctica permanente y no una de las cuatro excepciones estrechas del Artículo 47, o si un supervisor cubre un turno programado en lugar de un empleado de la unidad, eso desplaza trabajo que el Sindicato puede señalar como una violación.",
+    "Anota si un miembro de la unidad perdió horas o un turno porque el supervisor hizo el trabajo. Eso fortalece mucho el caso."
+   ]
+  },
+  {
+   "t": "Se dice que el Hotel planea subcontratar el trabajo de un departamento",
+   "tag": "Seguridad en el empleo · Artículo 48",
+   "sit": "Rumores o un anuncio de que el trabajo de un departamento (housekeeping, un local de alimentos y bebidas, etc.) podría pasar a un contratista.",
+   "c": [
+    "El Artículo 48 exige 90 días de aviso por escrito al Sindicato antes de subcontratar trabajo de la unidad de negociación, más una reunión entre el Sindicato y el nuevo operador durante ese período. El Hotel sigue siendo empleador conjunto y los empleados siguen cubiertos por el Contrato Colectivo. El Sindicato puede pedir negociar el impacto sobre los empleados desplazados."
+   ],
+   "a": [
+    "Pide al Agente de Negocios (Business Agent) que confirme por escrito si de verdad se dio el aviso de 90 días, y cuándo empezó a correr el plazo.",
+    "Pide de inmediato la reunión para negociar los efectos en nombre de los miembros afectados. No esperes a que la subcontratación entre en vigor.",
+    "Si se subcontrata el trabajo sin el aviso de 90 días, es una queja directa bajo el Artículo 48."
+   ]
+  },
+  {
+   "t": "No le dieron una vacante publicada o un ascenso",
+   "tag": "Vacantes · Artículo 15",
+   "sit": "Un miembro con buena antigüedad solicita una vacante publicada y no la obtiene.",
+   "c": [
+    "Artículo 15: las publicaciones duran al menos 5 días; el solicitante calificado con más antigüedad debe recibir el puesto. Un empleado rechazado puede pedir una reunión para hablar de las razones de la decisión."
+   ],
+   "a": [
+    "Confirma que la publicación duró el mínimo de días requerido y que la solicitud escrita del miembro se entregó a tiempo.",
+    "Pide de forma explícita la reunión sobre el rechazo bajo el Artículo 15. Consigue la razón por escrito.",
+    "Compara la antigüedad y las calificaciones del miembro con las de quien recibió el puesto. Si el miembro tenía más antigüedad y estaba calificado, esa es la queja."
+   ]
+  },
+  {
+   "t": "Despido temporal o recorte de horas, y el miembro no sabe sus opciones",
+   "tag": "Antigüedad · Artículo 14",
+   "sit": "A un miembro le dicen que lo van a despedir temporalmente (layoff) o que le van a recortar horas.",
+   "c": [
+    "El Artículo 14 da opciones reales, no solo \"acéptalo\": desplazar a un empleado con menos antigüedad en una clasificación donde el miembro tiene experiencia previa; solicitar cualquier puesto abierto publicado; o aceptar el despido temporal (con derecho a ser llamado de vuelta en orden inverso al despido).",
+    "Si se recortan horas (no todo el puesto), un empleado con más antigüedad programado con menos de 40 horas puede desplazar a uno con menos antigüedad para llegar a 40 horas, si actúa dentro de 4 días de publicado el horario."
+   ],
+   "a": [
+    "Explícale al miembro las tres opciones de despido temporal una por una. Asegúrate de que la gerencia presentó la opción real, no solo un anuncio.",
+    "Si es un recorte de horas, revisa que no haya pasado ya la ventana de 4 días para desplazar, y ayúdale a avisar a su gerente de departamento si quiere usarla.",
+    "Más adelante, confirma que el orden para llamar de vuelta siga el orden inverso al despido si se reabren puestos."
+   ]
+  },
+  {
+   "t": "Cancelan el turno el mismo día o después de llegar al trabajo",
+   "tag": "Garantía de presentación · Artículo 5",
+   "sit": "Un empleado se presenta a un turno programado (o se lo cancelan casi sin aviso) y lo mandan a su casa.",
+   "c": [
+    "Artículo 5: presentarse a un turno programado garantiza un mínimo de 8 horas de trabajo o de pago (8 horas a tarifa de tiempo extra en un día de tiempo extra). El Hotel solo puede evitarlo si cancela antes de las 7:00 p.m. de la noche anterior."
+   ],
+   "a": [
+    "Consigue la hora exacta en que se dio el aviso de cancelación, si se dio.",
+    "Si llegó después de las 7:00 p.m. de la noche anterior (o nunca llegó y el empleado simplemente se presentó), aplica la garantía de 8 horas. Revisa si de verdad aplica alguna de las excepciones estrechas (fuerza mayor, mínimo de 4 horas para meseros solo de comidas, etc.) antes de suponer que aplica.",
+    "Si no aplica ninguna excepción, al miembro se le debe la garantía. Plantéalo primero directamente a nómina o Recursos Humanos, y presenta una queja si no se corrige."
+   ]
+  },
+  {
+   "t": "Se presenta una denuncia de acoso",
+   "tag": "Acoso · Artículo 29",
+   "sit": "Un miembro denuncia acoso sexual, violencia en el trabajo o un ambiente hostil que involucra a un compañero, un supervisor o un huésped.",
+   "c": [
+    "Artículo 29: tolerancia cero, disciplina que puede llegar al despido inmediato para quien lo viole, y el Empleador debe dar consideración prioritaria a cualquier queja que involucre acoso sexual.",
+    "El Artículo 28 prohíbe por separado la discriminación por sexo, orientación sexual y otras categorías protegidas."
+   ],
+   "a": [
+    "Consigue la denuncia por escrito del miembro lo antes posible, con fechas y detalles.",
+    "Si la denuncia se convierte en queja, márcala de forma explícita como queja prioritaria bajo el Artículo 29 al presentarla. No dejes que espere en la fila normal.",
+    "Mantén confidencial el relato del miembro fuera de lo necesario para investigar y representarlo.",
+    "Si involucra a un huésped, también pueden aplicar las disposiciones del Artículo 33 sobre mala conducta de huéspedes. Revisa si el Hotel cumplió sus obligaciones de lista de huéspedes y de reasignación."
+   ]
+  },
+  {
+   "t": "Una carta de no coincidencia o un contacto del DHS o de inmigración que afecta a un miembro",
+   "tag": "Inmigración · Artículo 49",
+   "sit": "Un miembro menciona que recibió algo del Seguro Social sobre una diferencia de nombre o SSN, o que ICE o el DHS lo contactó a él o al Hotel.",
+   "c": [
+    "El Artículo 49 exige que el Hotel avise al Sindicato de inmediato sobre cualquier carta de no coincidencia, contacto del DHS u orden o citación sobre un empleado cubierto, y da al Sindicato un papel de representación confidencial. El Hotel no puede tomar acción adversa solo por una carta de no coincidencia o un proceso de inmigración mientras el empleado siga autorizado para trabajar, y en general necesita 3 días de aviso antes de permitir una inspección del I-9."
+   ],
+   "a": [
+    "Confirma con el Agente de Negocios si el Sindicato de verdad recibió el aviso requerido. Si el miembro se enteró antes que el Sindicato, dale seguimiento de inmediato.",
+    "Recuérdale al miembro que está protegido contra acciones adversas basadas solo en una carta de no coincidencia mientras siga autorizado para trabajar. Ninguna disciplina o despido debe salir automáticamente solo de la carta.",
+    "Si hay un despido por no probar la autorización, recuerda el derecho de reincorporación con antigüedad dentro de 12 meses si el empleado luego presenta la documentación correcta."
+   ]
+  },
+  {
+   "t": "La elección de vacaciones no sigue la antigüedad",
+   "tag": "Vacaciones · Artículo 9",
+   "sit": "A un miembro le niegan la semana de vacaciones que pidió o se la dan a alguien con menos antigüedad.",
+   "c": [
+    "Calendario de solicitudes del Artículo 9: fechas bloqueadas publicadas a más tardar el 15 de febrero, solicitudes de los empleados (con 3 alternativas) a más tardar el 1 de abril, respuestas de la gerencia a más tardar el 1 de mayo. Las solicitudes a tiempo se otorgan por antigüedad."
+   ],
+   "a": [
+    "Confirma que la solicitud del miembro se entregó antes del 1 de abril con alternativas.",
+    "Compara la antigüedad con la de quien recibió la semana en disputa.",
+    "Si el miembro tenía más antigüedad, pidió a tiempo y aun así no recibió su elección (y el Hotel no alega un límite legítimo por necesidades del negocio sobre cuántos pueden estar de vacaciones a la vez), esa es la queja del Artículo 9."
+   ]
+  }
+ ],
+ "gl": {
+  "docs": {
+   "S": {
+    "label": "MESEROS",
+    "name": "Pautas para Meseros de Banquetes (firmadas el 24 de mayo de 2025)"
+   },
+   "B": {
+    "label": "BAR",
+    "name": "Pautas para Bartenders y Barbacks de Banquetes (firmadas el 24 de mayo de 2025)"
+   },
+   "M": {
+    "label": "MOA",
+    "name": "Memorandos de Acuerdo"
+   }
+  },
+  "sec": {
+   "bg-server-about": {
+    "t": "Qué son estas pautas",
+    "i": [
+     "Un anexo al Contrato Colectivo con fechas del 1 de septiembre de 2024 al 31 de agosto de 2028, vigente desde su firma. Si surge un tema que las pautas no cubren, las partes se reúnen para negociar.",
+     "Deben imprimirse y guardarse en un lugar al que todo el personal de banquetes pueda llegar, para consultarlas cuando se pida.",
+     "Todo gerente de banquetes debe conocerlas completas y manejar cada evento según ellas.",
+     "Las pautas están cubiertas por el procedimiento de quejas y arbitraje del Contrato Colectivo.",
+     "Los errores de programación se pueden reclamar bajo el Contrato Colectivo. La gerencia y el Sindicato trabajan juntos para evitarlos y corregirlos rápido."
+    ]
+   },
+   "bg-server-rotation": {
+    "t": "Rueda de rotación y orden de programación",
+    "i": [
+     "Si el Hotel ajusta la rueda de rotación por razones del negocio, paga a los meseros que se saltaron.",
+     "El mesero que sigue en la rueda recibe la función con la hora de inicio más temprana.",
+     "Las ruedas van en este orden: desayuno, almuerzo, recepción, cena, cóctel.",
+     "Una recepción ligada a una cena: el personal de la recepción también trabaja la cena, y se les marca y se les cobra por las dos.",
+     "Una recepción ligada a un almuerzo: el personal de la recepción también trabaja el almuerzo. (El texto firmado dice aquí “marcados y cobrados por una cena y una recepción”, lo que parece un error en lugar de almuerzo. Consulta con el Sindicato antes de basarte en esto.)",
+     "Se usan listas en este orden: 1) meseros Long-End, 2) equipo de café de tiempo completo, 3) bartenders de tiempo completo, 4) barbacks de tiempo completo, 5) personal interno (in-house), 6) meseros on-call.",
+     "Si surge una función que paga más y el siguiente mesero de la lista está trabajando una que paga menos, el último que salió en la primera rotación pasa a la función que paga más.",
+     "Fiestas grandes con Long-End, equipo de café, bartenders, barbacks, meseros de refuerzo e internos trabajando: las asignaciones de buffet se cubren desde abajo de la rotación hacia arriba.",
+     "Los meseros pueden trabajar como bartender o barback cuando no están programados para servir. La compañía lleva una lista de meseros calificados e interesados."
+    ]
+   },
+   "bg-server-overlap": {
+    "t": "Funciones que se traslapan",
+    "i": [
+     "Si las horas de llamada se traslapan y no todos los meseros de tiempo completo están trabajando, no se permite el traslape.",
+     "Si todos los meseros Long-End, preferidos, del equipo de café y on-call están trabajando, sí se permite el traslape.",
+     "El traslape no puede ser de más de 30 minutos.",
+     "No es traslape cuando la hora de salida de una función es igual a la hora de llamada de la siguiente.",
+     "Se permite el traslape en el mismo salón.",
+     "Un mesero que no puede trabajar un turno por un traslape recibe un turno con llamada más tarde si hay uno. Si no hay, no se le marca ni se le cobra y sigue siendo el próximo en la rotación.",
+     "Los turnos del equipo de café, de bartender y de barback no pueden traslaparse con la hora de llamada o de salida de un turno de mesero."
+    ]
+   },
+   "bg-server-changes": {
+    "t": "Eventos de último minuto, ausencias, cambios de turno y errores de la oficina",
+    "i": [
+     "Menos de 48 horas de aviso: la oficina contacta al mesero que sigue en la rueda del último día programado.",
+     "Acepta: se le marca y se le cobra. No se le puede contactar: se anota “dejó mensaje”, no se le marca ni se le cobra. No acepta: se anota que no aceptó, no se le marca ni se le cobra.",
+     "Lo toma un mesero de la misma lista: la rotación no cambia.",
+     "Lo toma otra clasificación: la oficina mueve al evento de último minuto al mesero de la clasificación más alta con la función de propina más baja, salvo que la diferencia de propina sea de $25 o menos.",
+     "Encontrar reemplazo o cobertura es trabajo de la gerencia.",
+     "Menos de 2 horas de aviso: turno libre para las listas que no hacen fondo común (pool). Las listas con fondo común siempre se marcan y se cobran por cada turno trabajado.",
+     "Cuando un mesero falta y se le reemplaza, el reemplazo pasa al final de su clasificación para esa rueda, y a los dos se les cobra. Si la diferencia de propina es de $25 o menos, la gerencia no tiene que mover meseros entre clasificaciones.",
+     "Cambio de propina o evento de último minuto: no hace falta mover a meseros de la misma lista. Dentro de 48 horas, no hace falta mover a meseros de listas distintas si la diferencia es de $25 o menos (también 54b).",
+     "Error de la oficina encontrado dentro de 24 horas de salir el horario: la oficina contacta al mesero que debió programarse. Acepta: se le marca y se le cobra. No acepta: no se le marca ni se le cobra, y la oficina pasa al siguiente.",
+     "Cambios de turno: misma clasificación, misma semana. Escribe a la gerencia por correo; los dos meseros responden aceptando; el gerente confirma por correo y lo anota en la hoja de portada y en las órdenes del evento. El reemplazo toma el lugar del mesero original."
+    ]
+   },
+   "bg-server-drops": {
+    "t": "Bajas en la garantía y cancelaciones",
+    "i": [
+     "El afectado es el último mesero que salió en la rueda.",
+     "Baja la garantía y el cliente no paga propina sobre la garantía original: a los últimos meseros que salieron se les cancela y se les desmarca.",
+     "El cliente paga propina sobre la garantía original: todos siguen trabajando y a todos se les marca.",
+     "Baja en la garantía o cancelación el mismo día del evento: a todos los programados se les paga la propina completa sobre la garantía original y se les marca.",
+     "Excepción: si el cliente cancela por un desastre, calamidad o catástrofe nacional, regional o local, o por un brote de covid en su grupo, y no paga la propina, la casa tampoco la paga.",
+     "Un mesero que pidió libre para una función que luego se canceló sigue marcado y cobrado."
+    ]
+   },
+   "bg-server-schedule": {
+    "t": "Horarios, pronósticos y cambios",
+    "i": [
+     "Cada dos semanas se envía por correo y se publica un pronóstico de 30 días, para todas las listas. Para los meseros de tiempo completo debe incluir todos los BEO de la semana siguiente.",
+     "El horario se publica y se envía por correo o mensaje de texto con 72 horas de anticipación, a las 6:00 PM.",
+     "Los meseros Long-End y on-call reciben las hojas de portada, las órdenes de evento y las hojas de rotación de los próximos 3 días.",
+     "Los cambios se marcan como “Revised” en la orden de evento y en la hoja de portada, y se listan en el cuerpo del correo diario. La gerencia también llama o manda mensaje a los meseros afectados. Los meseros revisan el correo y los mensajes cada día y confirman los cambios.",
+     "Un cambio después de las 6 PM dentro de las 72 horas: la gerencia debe contactar al mesero por teléfono, mensaje y correo (si está fuera del hotel), dejar un mensaje de voz o de texto, y confirmar que el mesero lo sabe. El mesero confirma que lo recibió."
+    ]
+   },
+   "bg-server-calltimes": {
+    "t": "Horas de llamada",
+    "i": [
+     "Las horas de llamada se pueden cambiar por acuerdo entre el Hotel y el Sindicato. Para eventos con mucho montaje (bodas, buffets con doble montaje, VIP, presentaciones elegantes) la gerencia puede programar a todos los meseros para el montaje, no más de 3 horas antes del evento, y para el desmontaje.",
+     "Desayuno en caja: 1 hora antes. Deconstruido: 1.5 horas.",
+     "Desayuno emplatado: 2 horas antes.",
+     "Buffets de desayuno y continentales (mesas puestas o cubiertos enrollados, o un buffet pequeño con un desayuno en caja pequeño): 2 horas antes si el evento empieza a las 5:00 AM o más tarde; 1.5 horas si empieza antes de las 5:00 AM.",
+     "Almuerzo en caja: 1 hora antes. Deconstruido: 1.5 horas.",
+     "Buffets de almuerzo (mesas puestas, cubiertos enrollados, o con almuerzos en caja pequeños) y almuerzos emplatados: 2 horas antes.",
+     "Cena en caja: 1 hora antes. Deconstruida: 1.5 horas.",
+     "Buffets de cena (mesas puestas o cubiertos enrollados) y cenas emplatadas: 2 horas antes.",
+     "Varios buffets pequeños y cenas en caja pequeñas: 2 horas antes del primer evento. Con artículos extra o un montaje distinto: la hora de llamada se puede hablar con el Sindicato y los meseros antes de programar.",
+     "Recepción con estaciones de acción calientes y frías: 2 horas antes.",
+     "Recepción solo con comida fría: 1.5 horas antes (también 82).",
+     "Recepción solo con canapés calientes expuestos: 2 horas antes.",
+     "Recepción solo con comida pasada: 1 hora antes.",
+     "Degustaciones: 1 hora antes."
+    ]
+   },
+   "bg-server-mealperiods": {
+    "t": "Períodos de comida",
+    "i": [
+     "Desayuno: se sirve hasta las 9:59 AM. Almuerzo: de 10:00 AM a 2:59 PM. Cena: de 3:00 PM en adelante. Recepción: a cualquier hora.",
+     "Cualquier función sin mesas puestas y sin cubiertos enrollados cuenta como recepción, en cualquier período de comida."
+    ]
+   },
+   "bg-server-ratios": {
+    "t": "Proporción de personal",
+    "i": [
+     "Se agrega un mesero cuando los invitados extra son 10% o más por encima de la proporción. Ejemplo del texto, 1 mesero por 40: 42 invitados llevan un mesero, 45 invitados llevan dos.",
+     "Desayuno en caja: 1 por 150.",
+     "Buffet de desayuno con desayuno en caja: 1 por 40 invitados en total. Un mismo equipo trabaja los dos solo si es el mismo horario, los salones están cerca y no son más de 2 salones cuando uno es en caja.",
+     "Buffet de desayuno con mesas puestas: 1 por 30, más 1 por cada 100 invitados para las líneas del buffet.",
+     "Buffet de desayuno con cubiertos enrollados: 1 por 40.",
+     "Desayuno emplatado: 1 por 25.",
+     "Buffet continental con cubiertos enrollados: 1 por 40. Los continentales con uno o más platillos calientes se cubren solo con meseros.",
+     "Buffet continental con mesas puestas: 1 por 30, solo meseros sin importar lo que se sirva, más 1 por 100 para las líneas del buffet.",
+     "Continental asignado al equipo de café: 1 por 150.",
+     "Desayuno continental con un platillo caliente que no sea avena, huevos cocidos o rollos de canela: se cubre con meseros Long-End como una función de coffee break.",
+     "Almuerzo en caja: 1 por 150.",
+     "Buffet de almuerzo con mesas puestas: 1 por 30, más 1 por 100 para las líneas del buffet.",
+     "Buffet de almuerzo con cubiertos enrollados: 1 por 40.",
+     "Buffet de almuerzo con estación de refrescos todo el día: los meseros del almuerzo y el mesero de café deciden quién la cubre, con aprobación de la gerencia.",
+     "Almuerzo emplatado: 1 por 20.",
+     "Cena en caja: 1 por 150.",
+     "Buffet de cena con cubiertos enrollados y cenas en caja: 1 por 40 invitados en total (mismos límites para combinar que el 62). Buffet de cena con un platillo servido: 1 por 30.",
+     "Buffet de cena con mesas puestas: 1 por 30, más 1 por 100 para las líneas del buffet.",
+     "Buffet de cena con cubiertos enrollados: 1 por 40.",
+     "Cena emplatada, estándar o con opción de menú: 1 por 20. Servicio a mano (sin charolas): 1 por 15."
+    ]
+   },
+   "bg-server-receptions": {
+    "t": "Recepciones",
+    "i": [
+     "Se cubren primero con meseros Long-End según la rueda, salvo que otros eventos paguen más propina. Pauta normal: 1 por 50.",
+     "Si el cliente pide meseros extra, todos los que trabajan igual reciben la propina que habrían tenido con el personal de la pauta.",
+     "Mismo grupo, varios salones en la misma área: se cubre como una sola función.",
+     "Recepción antes de una cena más una post-recepción del mismo grupo: los últimos meseros que salieron trabajan las dos, según la proporción, y se les marca por una sola recepción.",
+     "Estaciones de acción y comida caliente: 1 por 75. Si hacen falta mesas puestas, se convierte en una cena buffet.",
+     "Recepción de postres en la misma área que una cena emplatada sin postre en la orden de evento: se cubre como parte de la cena. Si la cena también tiene postre, la recepción de postres se cubre en la rueda de recepciones con la proporción de comida fría.",
+     "Solo comida fría expuesta: 1 por 100. Hora de llamada 1.5 horas.",
+     "Solo canapés calientes expuestos: 1 por 50 hasta 100 invitados, 1 por 75 hasta 200, 1 por 100 con más de 200.",
+     "Solo comida pasada: los mismos niveles, 1 por 50 / 75 / 100.",
+     "Solo estaciones de sopa y chowder: los mismos niveles, 1 por 50 / 75 / 100.",
+     "Botanas secas con dips o salsas: 1 por 100.",
+     "Solo botanas secas: barbacks, 1 barback por cada 2 bartenders. Hasta 3 salones y 250 invitados, con salones cercanos.",
+     "Recepción ligada a una reunión: con barra, un bartender y meseros. Sin barra, equipo de café para lo expuesto y meseros para lo pasado. Barra de autoservicio, meseros (barbacks si solo hay botanas secas)."
+    ]
+   },
+   "bg-server-closing": {
+    "t": "Cierre de funciones, programas y servicio continuo",
+    "i": [
+     "Sin programa (desayunos y almuerzos emplatados o buffet, buffets de cena): todos los meseros se quedan a desmontar y cerrar la función.",
+     "Un “programa” (standby) es cuando el servicio de comida terminó y se pide al personal que salga del salón.",
+     "Durante un programa la gerencia puede asignar servicio continuo en rotaciones de 10 minutos. Se anuncia en la junta previa al turno, se asigna desde abajo hacia arriba, y nunca más de una hora.",
+     "Los meseros que se quedan a recoger durante un programa se toman de abajo de la rotación.",
+     "Buffets con programa: todos se quedan hasta que se cierren todos los buffets de comida.",
+     "Proporciones para recoger: 1 mesero por 3 mesas (platos de cena, platos de postre, tazas, vasos de agua); 1 por 5 (platos de postre, tazas, vasos); 1 por 7 (tazas y vasos); 1 por 10 (solo vasos de agua).",
+     "Cena emplatada, sin programa: todos se quedan hasta terminar todas las tareas. Las mesas agregadas o cubiertos extra van al frente del salón; la propina extra va al fondo común por clasificación, y los cubiertos extra se pagan a la tarifa del Contrato Colectivo. Los meseros anotan los cubiertos extra en la hoja de cálculo de la oficina. El gerente recorre el salón antes de firmar la salida de los meseros.",
+     "Cena emplatada con programa: el personal que recoge sale de abajo de la rotación. 1 por 3 mesas con platos de cena y de postre; 1 por 5 con platos de postre.",
+     "Recepciones: una vez que se retiran las estaciones y la comida, queda 1 mesero por cada 100 invitados hasta que termine el evento, empezando por el último que salió en la rueda.",
+     "Servicio continuo (para mantener el salón después de la cena): se decide antes de programar cuando se puede, se marca en las hojas de portada con 72 horas de anticipación, o si no se anuncia en la junta previa al turno. Lo cubren los últimos que salieron. 1 mesero por cada 100 invitados hasta una hora después del postre."
+    ]
+   },
+   "bg-server-gratuities": {
+    "t": "Propinas y cargos por servicio",
+    "i": [
+     "Los meseros reciben todas las propinas y cargos por servicio según el Contrato Colectivo.",
+     "Fondo común por semana y por clasificación, sin importar la duración del evento. Una parte por cada evento trabajado. Valor semanal de la parte = el total de la semana ÷ las partes de la semana.",
+     "Los eventos que trabajan otras clasificaciones junto con meseros de tiempo completo no entran en el fondo común de tiempo completo.",
+     "Cada lunes cada mesero recibe un desglose individual de la semana anterior (de sábado a viernes), para todas las listas. Las diferencias siguen el proceso del Contrato Colectivo.",
+     "Las propinas del día anterior se publican cada día en una carpeta en la oficina de banquetes: salón, número de BEO, meseros, total de la cuenta de cierre y propina por mesero.",
+     "Los meseros pasan bebidas hasta los primeros 15 minutos de una recepción, reciben la propina completa sobre el alcohol que pasaron y entregan una hoja de consumo con el conteo.",
+     "Los meseros de cóctel están en una “rueda de meseros de cóctel” aparte: turno libre, fuera del fondo común Long-End, con pago fijo de $100 más la tarifa por hora de mesero más la propina sobre todas las bebidas pasadas.",
+     "Degustaciones: pago fijo de $100 más propina sobre cualquier vino servido. Las degustaciones en los locales usan meseros del local; las de salones de funciones usan meseros de banquetes.",
+     "Un invitado le pide una bebida a un mesero durante un evento: la propina va al fondo de los bartenders, el mesero la sirve, y el cargo por servicio no se iguala."
+    ]
+   },
+   "bg-server-attendance": {
+    "t": "Asistencia y junta previa",
+    "i": [
+     "No llamó / no se presentó: un mesero que llega al salón asignado 30 minutos después de la hora de inicio programada se marca como no llamó y se le manda a su casa por ese día.",
+     "15 minutos o más después de la hora de llamada programada es llegar tarde. A un mesero que llega tarde se le manda a casa por ese turno, pero puede trabajar su siguiente turno de ese día.",
+     "No marques entrada más de 5 minutos antes de la hora de llamada.",
+     "Preséntate con el uniforme completo, a tiempo, en el salón asignado.",
+     "Antes de que llegue el personal, el gerente recorre los salones para revisar los montajes y que el equipo esté en su lugar (en un área designada si hay invitados en el salón).",
+     "A la hora de llamada el gerente entrega la orden de evento, los letreros del buffet y el plano con las asignaciones de mesas, y repasa los detalles importantes."
+    ]
+   },
+   "bg-server-duties": {
+    "t": "Tareas del mesero y lo que no le toca",
+    "i": [
+     "Los meseros recogen servilletas, ponen sus mesas, conocen el menú, mantienen limpias las áreas de atrás, colocan la decoración de mesas y buffets, pulen la vajilla, la cristalería y los cubiertos, recogen mesas, desmontan buffets, llenan sal, pimienta y azúcar, manejan el equipo con cuidado y dan buen servicio.",
+     "No le toca al mesero: reabastecer abarrotes (café, té, cereal, jugo, sterno, cátsup y cosas parecidas) ni las requisiciones de refrescos y agua.",
+     "Se anima a los meseros a ayudar a los barbacks a recoger vasos y botellas. Cuando cierra una barra, los barbacks recorren el salón buscando cristalería vacía al final de su turno.",
+     "Los housemen de banquetes retiran la mantelería, sin importar lo que haya en las mesas.",
+     "Los meseros manejan menús solo en sus propias mesas.",
+     "No se come comida de la función sin aprobación del chef ejecutivo o de un gerente de banquetes.",
+     "Arreglar mesas de buffet es solo servicio lateral, no una combinación permanente de puestos.",
+     "Coffee breaks grandes: el personal extra sale de una lista voluntaria, en este orden: meseros Long-End, bartenders de tiempo completo, barbacks de tiempo completo, personal interno, on-call. Los turnos de coffee break no pueden traslaparse.",
+     "Cocina: quien trabaja una estación de acción la limpia y retira el producto sobrante. El chef elige el emplatado; cocina emplata toda la comida, incluidos postres y condimentos. Los stewards emplatan las canastas de pan.",
+     "Stewarding entrega todo el equipo al menos 30 minutos antes de la hora de llamada de los meseros (a la despensa más cercana en el mismo piso si todavía hay invitados en el salón), trae lo que falte y retira el equipo cuando los meseros terminan el montaje.",
+     "Las partes se consultan si hay inquietudes sobre las asignaciones de mesas."
+    ]
+   },
+   "bg-bar-pay": {
+    "t": "Pago de bartenders y barbacks",
+    "i": [
+     "Barras de pago (cash bars): los bartenders reciben propina sobre todas las ventas, con un mínimo de la tarifa vigente sobre $500 en ventas por hora, o las ventas reales si son más. Las barras parcialmente pagadas por el anfitrión y las barras con boletos de bebida no son cash bars.",
+     "Los bartenders programados según la pauta reciben la tarifa por hora de bartender de local más propinas según el Contrato Colectivo.",
+     "Los bartenders extra por encima de la pauta reciben la tarifa por hora del local más una tarifa de servicio: la tarifa vigente de bartender menos $25, de al menos $150. Otra tarifa por cada bloque adicional de dos horas después de dos horas. Esto es en lugar de una parte del fondo del evento.",
+     "Los meseros pasan alcohol por más de 15 minutos: los bartenders y barbacks reciben propina igualada a las tarifas del Contrato Colectivo.",
+     "Los meseros pasan alcohol por menos de 15 minutos: los barbacks reciben las tarifas del Contrato Colectivo sobre todo el alcohol pasado. Más de 15 minutos: se programa un mesero de cóctel, y los barbacks reciben las tarifas del Contrato Colectivo de los meseros de cóctel y de los bartenders.",
+     "Degustaciones: los bartenders reciben un pago de $100 además del pago por hora.",
+     "Los bartenders de tiempo completo y preferidos hacen fondo común semanal, repartido por horas de evento trabajadas (las horas de cada orden de evento).",
+     "Los barbacks de tiempo completo hacen fondo común semanal por horas trabajadas. Los demás barbacks hacen fondo común semanal por horas y barbacks trabajados."
+    ]
+   },
+   "bg-bar-staffing": {
+    "t": "Personal y programación de barras",
+    "i": [
+     "Cash bars: bartenders de tiempo completo a razón de 1 por 100 invitados, con un margen de 10 invitados. El 2.º bartender se agrega a los 111 invitados, el 3.º a los 211.",
+     "Al menos 2 bartenders de tiempo completo y al menos 2 barbacks de tiempo completo.",
+     "Los bartenders de tiempo completo se programan por rotación, y la rueda no se reinicia. Los barbacks se programan por antigüedad por lista, dando al de más antigüedad hasta 40 horas.",
+     "Los bartenders de tiempo completo pueden cambiar turnos entre ellos con el visto bueno escrito de un gerente. Lo mismo para los barbacks de tiempo completo.",
+     "Hora de llamada: bartenders 2 horas antes del evento. Barbacks normalmente 4 horas antes.",
+     "Varias barras al mismo tiempo: los bartenders y barbacks de tiempo completo eligen su barra.",
+     "Un barback por cada dos barras.",
+     "Los barbacks mueven barras, pero nunca solos. Si solo hay un barback, un gerente o supervisor puede ayudar, y el Sindicato no presentará queja por eso.",
+     "Los turnos de bartender van en este orden a: bartenders de tiempo completo, barbacks de tiempo completo, una lista combinada de equipo de café de tiempo completo y meseros en rotación (capacitados y dispuestos), bartenders internos, bartenders on-call.",
+     "Los turnos de barback van en este orden a: barbacks de tiempo completo, barbacks de medio tiempo, una lista combinada de bartenders de tiempo completo, equipo de café y meseros en rotación (capacitados y dispuestos), barbacks internos, otro personal interno calificado."
+    ]
+   },
+   "bg-bar-reports": {
+    "t": "Reportes de ventas de barra y disputas",
+    "i": [
+     "Los gerentes dan las ventas totales, el consumo y la propina de cada barra el lunes después del evento, y a todos los bartenders y barbacks de tiempo completo al final de cada semana.",
+     "Cada dos semanas se envía por correo y se publica un pronóstico de 30 días; para bartenders y barbacks de tiempo completo incluye todos los BEO de la semana siguiente.",
+     "Las propinas se publican cada día en la carpeta de la oficina de banquetes (salón, BEO, personal, cuenta de cierre, propina por persona), con una lista detallada de ventas y consumo para la propina igualada.",
+     "Las disputas van por el procedimiento de quejas y arbitraje del Contrato Colectivo."
+    ]
+   },
+   "bg-moa": {
+    "t": "Memorandos de Acuerdo relacionados",
+    "l": [
+     "23 de enero de 2025",
+     "24 de mayo de 2025 ¶4",
+     "24 de mayo de 2025 ¶3d"
+    ],
+    "i": [
+     "MOA de Bartenders de Banquetes: resolvió las quejas abiertas sobre personal de bartenders, fijó pautas provisionales (bartender en la barra 1 hora antes del servicio; 1 por 100 invitados hasta 400), compensó a los bartenders por las bodas de 2024 que no se cubrieron según esas pautas (excepto las fechas de huelga del 19 al 21 de septiembre y del 14 al 20 de octubre de 2024), y retiró el arbitraje. Su propio ¶1 dice que las pautas negociadas después lo reemplazan, así que ahora rigen las pautas de bar de mayo de 2025 de arriba.",
+     "MOA de la Renovación: confirma que las pautas de meseros y de bartenders/barbacks se renegociaron al mismo tiempo.",
+     "Eventos de banquetes en el espacio de Parker's Bar: cuando la barra normalmente está cerrada, los trabaja el personal de banquetes; durante el horario normal de la barra, el trabajo se ofrece primero a los empleados de Parker's Bar."
+    ]
+   }
+  }
+ },
+ "cat": {
+  "Union & Membership": "Sindicato y membresía",
+  "Pay, Hours & Benefits": "Pago, horas y beneficios",
+  "Time Off & Leave": "Tiempo libre y licencias",
+  "Discipline, Rights & Grievances": "Disciplina, derechos y quejas",
+  "Safety, Respect & Conduct": "Seguridad, respeto y conducta",
+  "Job Security & Change": "Seguridad en el empleo y cambios",
+  "Department-Specific Rules": "Reglas por departamento",
+  "Appendices & Side Letters": "Apéndices y cartas aparte"
+ },
+ "picks": {
+  "6": "Tiempo extra, turnos abiertos y cambios de horario",
+  "8": "Feriados y pérdida del pago por ausencia por enfermedad",
+  "14": "Antigüedad, desplazamiento y orden de despidos",
+  "18": "Causa justa, disciplina y el derecho a un delegado",
+  "20": "Plazo de 13 días para presentar y pasos de la queja",
+  "29": "Acoso: trámite prioritario de la queja",
+  "35": "PPT, tiempo por enfermedad y reglas de documentación",
+  "39": "Quejas por carga de trabajo excesiva",
+  "42": "Derechos del delegado y días de capacitación",
+  "48": "Requisitos de aviso para subcontratar"
+ }
+};
+</script>
+<script>
 /* ===================== APP LOGIC ===================== */
 
 function esc(s){
@@ -858,6 +1845,257 @@ function esc(s){
 }
 
 function findArticle(num){ return ARTICLES.find(a => a.num === num); }
+
+/* ---------- LANGUAGE (English / Español) ----------
+   English is the source. Spanish is a working translation; the signed
+   English contract and guidelines control. Numbers stay as they are. */
+
+const LANG_KEY = "stewardCompanion.lang";
+let LANG = (function(){
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if(saved === "en" || saved === "es") return saved;
+  } catch(e){}
+  return /^es\b/i.test(navigator.language || "") ? "es" : "en";
+})();
+function isEs(){ return LANG === "es"; }
+
+const plural = (n, one, many) => n === 1 ? one : many;
+
+const UI = {
+  en: {
+    brandSub: "Omni Parker House · Sept 1, 2024 – Aug 31, 2028",
+    langBtn: "Español",
+    langBtnLabel: "Cambiar a español",
+    searchPlaceholder: "Search the contract — e.g. \"overtime\", \"suspension\", \"PPT\"",
+    tabsLabel: "Sections",
+    tab_dashboard: "Dashboard", tab_articles: "Contract Articles", tab_scenarios: "Scenario Playbook",
+    tab_banquet: "Banquet Guidelines", tab_clock: "Grievance Clock", tab_wages: "Wage Chart",
+    hint_dashboard: "Searches articles & scenarios by keyword, article number, or topic.",
+    hint_articles: "Filtering Contract Articles. Try an article number, or a word like “overtime” or “suspension”.",
+    hint_scenarios: "Filtering the Scenario Playbook by keyword.",
+    hint_banquet: "Filtering the banquet guidelines. Try “call time”, “pop-up”, “ratio” or a paragraph number.",
+    hint_clock: "Type here to search the contract articles.",
+    hint_wages: "Type here to search the contract articles.",
+    footer: "Built from the executed UNITE HERE Local 26 – Omni Parker House agreement (Sept 1, 2024 – Aug 31, 2028), signed May 12, 2025. Summaries here are a working reference, not a legal substitute — when filing a grievance or citing language to management, confirm exact wording against the signed agreement. When this tool and the contract disagree, the contract wins.",
+    langNote: "",
+
+    dashTitle: "Quick reference",
+    dashLede: "The provisions stewards reach for most. Tap any card to jump straight to that article, or use Search above for anything else.",
+    otherTools: "Other tools",
+    scenCardDe: n => `${n} common situations with contract citations and an action checklist for each.`,
+    banqCardDe: "Signed May 2025 server and bar staffing guidelines: call times, ratios, rotation, pop-ups, gratuity pools.",
+    clockCardDe: "Enter the date of an incident and get every Article 20 deadline calculated automatically.",
+    wagesCardDe: "Full Appendix A minimum-rate table, with today's effective rate highlighted.",
+    allArticles: "All 55 Articles",
+    allArticlesDe: "Browse the full contract by category, or search by keyword.",
+    dashNote: "This tool covers the executed Sept 1, 2024 – Aug 31, 2028 agreement between UNITE HERE Local 26 and the Omni Parker House. It's a working reference for handling day-to-day steward questions — always confirm exact wording in the signed contract before filing or citing language formally.",
+
+    artLede: "All 55 articles plus the appendices and side letters, grouped by topic.",
+    alsoScen: (n, q) => `${n} ${plural(n,"scenario","scenarios")} in the Playbook also match “${q}” →`,
+    alsoGuide: (n, q) => `${n} banquet guideline ${plural(n,"section","sections")} also match “${q}” →`,
+    alsoArt: (n, q) => `${n} contract ${plural(n,"article","articles")} also match “${q}” →`,
+    noArticles: q => `No articles match "${q}". Try a different term, or check the Scenario Playbook.`,
+    matches: n => `${n} ${plural(n,"match","matches")}`,
+    stewardTip: "Steward tip",
+
+    scenLede: "Realistic situations with the relevant contract language and a concrete action checklist for each.",
+    noScen: q => `No scenarios match "${q}". Try Contract Articles instead.`,
+    scenCount: n => `${n} ${plural(n,"scenario","scenarios")}`,
+    situation: "Situation", contractSays: "What the contract says", checklist: "Steward action checklist", note: "Note",
+    articlePill: n => `Article ${n} →`,
+
+    banqLede: "The signed banquet server and bartender/barback staffing guidelines, summarized with each paragraph number so you can find the exact wording.",
+    banqNote: "These are side agreements to the CBA, not CBA articles. They are grievable under Article 20. These lines are summaries, so the signed document wins wherever they differ: quote the signed text when you file.",
+    noGuide: q => `No guideline lines match "${q}". Try Contract Articles instead.`,
+    source: "Source",
+
+    clockLede: "Enter the date the incident happened (or the date the grievant reasonably should have known about it) to see every Article 20 deadline mapped out.",
+    incidentLabel: "Incident / discovery date",
+    filingLabel: "Actual filing date (optional)",
+    step1Label: "Step 1 meeting date (optional)",
+    calcBtn: "Calculate deadlines", resetBtn: "Reset",
+    clockNote: "Article 20 says \"13 days\", \"15 days\" and \"20 days\" without calling them business days, so this calculator counts those as calendar days. The 5-day reply windows are explicitly \"business days\" (Mon–Fri, no holiday calendar applied). If a deadline lands on a weekend or holiday, confirm the practical due date with your Business Agent. If your grievance is settled or answered at any step, that step's deadline no longer matters — only the next unresolved step does. Dates you enter stay on this device only.",
+    enterIncident: "Enter the incident/discovery date above.",
+    daysPast: n => `${n} ${plural(n,"day","days")} past`,
+    dueToday: "Due today",
+    daysLeft: n => `${n} ${plural(n,"day","days")} left`,
+    fallsOn: d => `Falls on a ${d}`,
+    saturday: "Saturday", sunday: "Sunday",
+    copyBtn: "Copy deadlines", copied: "Copied",
+    assumedLede: "Showing Step 1–3 targets assuming the grievance is filed <b>today</b>. Add an actual filing date above once you have one.",
+    copyHead: d => `Grievance deadlines (incident/discovery ${d})`,
+    copyPractice: " (local practice)",
+    copyFoot: "Article 20, Local 26 / Omni Parker House CBA. Confirm against the signed contract.",
+    clk: {
+      filing: ["Filing deadline", "File the grievance in writing", "Within 13 days of the incident, or of when the grievant reasonably should have known about it."],
+      step1: ["Step 1 target", "Step 1 meeting", "The Hotel and Union endeavor to meet within 15 days of the filing date."],
+      step1Assumed: "Step 1 target (using today as filing date)",
+      step1Reply: ["Step 1 reply", "Hotel's written reply is due", "Within 5 business days of the grievance being received. No reply by this date counts as a rejection."],
+      practice: ["Local practice · not contract language", "Watch for the Hotel's written Step 1 answer", "In practice the written answer usually arrives on the 5th business day after the Step 1 meeting, by about 5 PM. Check once then rather than every day."],
+      step2: ["Step 2 presentation", "Present to the Manager/designee", "If unresolved, within 5 business days after the Step 1 reply."],
+      step2Reply: ["Step 2 reply", "Hotel's second written reply is due", "Within 5 business days of the Step 2 presentation. No reply counts as a rejection."],
+      step3: ["Step 3 deadline", "Submit to arbitration", "Within 20 days after the Step 2 response, with a copy to the Employer, or the matter is considered closed."]
+    },
+
+    classification: "Classification", now: "now",
+    wagesLede: "Appendix A minimum hourly rates by classification. The column in effect today is highlighted. Rows in green are your own classifications (Banquet Server &amp; Banquet Bartender).",
+    wagesScroll: "Scroll sideways to see all six effective dates &rarr;",
+    wagesStar: "* Included in Appendix A for rate-setting purposes only &mdash; not a separate job classification. Banquet Server tracks the Server rate; Banquet Bartender tracks the Front Bartender (\"Bartender Outlet\") rate, per Article 43 and the side letter.",
+    wagesNote: "These are contractual <em>minimums</em> &mdash; nothing stops the Hotel from paying more. Tipped classifications (Server, Room Service Server, Banquet Server, and their \"with additional duties\" variants) earn tips on top of these hourly rates; all others are non-tipped."
+  },
+
+  es: {
+    brandSub: "Omni Parker House · 1 sept. 2024 – 31 ago. 2028",
+    langBtn: "English",
+    langBtnLabel: "Switch to English",
+    searchPlaceholder: "Busca en el contrato, por ejemplo \"tiempo extra\", \"suspensión\", \"PPT\"",
+    tabsLabel: "Secciones",
+    tab_dashboard: "Inicio", tab_articles: "Artículos del Contrato", tab_scenarios: "Manual de Situaciones",
+    tab_banquet: "Pautas de Banquetes", tab_clock: "Reloj de Quejas", tab_wages: "Tabla de Salarios",
+    hint_dashboard: "Busca en artículos y situaciones por palabra, número de artículo o tema, en español o en inglés.",
+    hint_articles: "Filtrando los Artículos del Contrato. Prueba un número de artículo o una palabra como “tiempo extra” o “suspensión”.",
+    hint_scenarios: "Filtrando el Manual de Situaciones por palabra.",
+    hint_banquet: "Filtrando las pautas de banquetes. Prueba “hora de llamada”, “propina”, “proporción” o un número de párrafo.",
+    hint_clock: "Escribe aquí para buscar en los artículos del contrato.",
+    hint_wages: "Escribe aquí para buscar en los artículos del contrato.",
+    footer: "Hecho a partir del contrato firmado entre UNITE HERE Local 26 y el Omni Parker House (1 de septiembre de 2024 al 31 de agosto de 2028), firmado el 12 de mayo de 2025. Estos resúmenes son una referencia de trabajo, no un sustituto legal. Al presentar una queja o citar el texto ante la gerencia, confirma las palabras exactas en el contrato firmado. Esta versión en español es una traducción de trabajo: el contrato y las pautas firmados en inglés son los que valen.",
+    langNote: "Traducción de trabajo. El contrato y las pautas firmados en inglés son los que valen; si algo aquí no coincide, manda el texto en inglés. Los números de artículo y de párrafo son los mismos que en el original.",
+
+    dashTitle: "Referencia rápida",
+    dashLede: "Las disposiciones que los delegados usan más. Toca cualquier tarjeta para ir directo a ese artículo, o usa la búsqueda de arriba para todo lo demás.",
+    otherTools: "Otras herramientas",
+    scenCardDe: n => `${n} situaciones comunes con citas del contrato y una lista de pasos para cada una.`,
+    banqCardDe: "Pautas firmadas en mayo de 2025 para meseros y barras: horas de llamada, proporciones, rotación, eventos de último minuto, fondos de propinas.",
+    clockCardDe: "Pon la fecha de un incidente y calcula automáticamente cada plazo del Artículo 20.",
+    wagesCardDe: "La tabla completa de salarios mínimos del Apéndice A, con la tarifa vigente de hoy resaltada.",
+    allArticles: "Los 55 Artículos",
+    allArticlesDe: "Recorre todo el contrato por categoría, o busca por palabra.",
+    dashNote: "Esta herramienta cubre el contrato firmado entre UNITE HERE Local 26 y el Omni Parker House, vigente del 1 de septiembre de 2024 al 31 de agosto de 2028. Es una referencia de trabajo para las preguntas diarias del delegado. Siempre confirma las palabras exactas en el contrato firmado antes de presentar una queja o citar el texto de manera formal.",
+
+    artLede: "Los 55 artículos más los apéndices y las cartas aparte, agrupados por tema.",
+    alsoScen: (n, q) => `${n} ${plural(n,"situación","situaciones")} del Manual también ${plural(n,"coincide","coinciden")} con “${q}” →`,
+    alsoGuide: (n, q) => `${n} ${plural(n,"sección","secciones")} de las pautas de banquetes también ${plural(n,"coincide","coinciden")} con “${q}” →`,
+    alsoArt: (n, q) => `${n} ${plural(n,"artículo","artículos")} del contrato también ${plural(n,"coincide","coinciden")} con “${q}” →`,
+    noArticles: q => `Ningún artículo coincide con "${q}". Prueba otra palabra, o revisa el Manual de Situaciones.`,
+    matches: n => `${n} ${plural(n,"resultado","resultados")}`,
+    stewardTip: "Consejo para el delegado",
+
+    scenLede: "Situaciones reales con el texto del contrato que aplica y una lista de pasos concretos para cada una.",
+    noScen: q => `Ninguna situación coincide con "${q}". Prueba en Artículos del Contrato.`,
+    scenCount: n => `${n} ${plural(n,"situación","situaciones")}`,
+    situation: "Situación", contractSays: "Lo que dice el contrato", checklist: "Pasos para el delegado", note: "Nota",
+    articlePill: n => `Artículo ${n} →`,
+
+    banqLede: "Las pautas firmadas de personal para meseros y bartenders/barbacks de banquetes, resumidas con el número de cada párrafo para que encuentres el texto exacto.",
+    banqNote: "Estos son acuerdos aparte del Contrato Colectivo, no artículos del contrato. Se pueden reclamar bajo el Artículo 20. Estas líneas son resúmenes, así que el documento firmado en inglés vale donde haya diferencias: cita el texto firmado cuando presentes una queja.",
+    noGuide: q => `Ninguna línea de las pautas coincide con "${q}". Prueba en Artículos del Contrato.`,
+    source: "Fuente",
+
+    clockLede: "Pon la fecha en que pasó el incidente (o la fecha en que la persona afectada razonablemente debió enterarse) para ver cada plazo del Artículo 20.",
+    incidentLabel: "Fecha del incidente o de cuando se supo",
+    filingLabel: "Fecha real de presentación (opcional)",
+    step1Label: "Fecha de la reunión de Paso 1 (opcional)",
+    calcBtn: "Calcular plazos", resetBtn: "Borrar",
+    clockNote: "El Artículo 20 dice \"13 días\", \"15 días\" y \"20 días\" sin decir que son días hábiles, así que esta calculadora los cuenta como días de calendario. Los plazos de respuesta de 5 días dicen de forma explícita \"días hábiles\" (de lunes a viernes, sin calendario de feriados). Si un plazo cae en fin de semana o feriado, confirma la fecha práctica con tu Agente de Negocios (Business Agent). Si tu queja se resuelve o se contesta en algún paso, el plazo de ese paso ya no importa; solo importa el siguiente paso sin resolver. Las fechas que pongas se quedan solo en este dispositivo.",
+    enterIncident: "Pon arriba la fecha del incidente o de cuando se supo.",
+    daysPast: n => `hace ${n} ${plural(n,"día","días")}`,
+    dueToday: "Vence hoy",
+    daysLeft: n => `${plural(n,"queda","quedan")} ${n} ${plural(n,"día","días")}`,
+    fallsOn: d => `Cae en ${d}`,
+    saturday: "sábado", sunday: "domingo",
+    copyBtn: "Copiar plazos", copied: "Copiado",
+    assumedLede: "Se muestran las metas de los Pasos 1 a 3 suponiendo que la queja se presenta <b>hoy</b>. Agrega arriba la fecha real de presentación cuando la tengas.",
+    copyHead: d => `Plazos de la queja (incidente o fecha en que se supo: ${d})`,
+    copyPractice: " (práctica local)",
+    copyFoot: "Artículo 20, Contrato Colectivo Local 26 / Omni Parker House. Confírmalo con el contrato firmado.",
+    clk: {
+      filing: ["Plazo para presentar", "Presenta la queja por escrito", "Dentro de 13 días del incidente, o de cuando la persona afectada razonablemente debió enterarse."],
+      step1: ["Meta del Paso 1", "Reunión de Paso 1", "El Hotel y el Sindicato procuran reunirse dentro de 15 días de la fecha de presentación."],
+      step1Assumed: "Meta del Paso 1 (usando hoy como fecha de presentación)",
+      step1Reply: ["Respuesta del Paso 1", "Vence la respuesta por escrito del Hotel", "Dentro de 5 días hábiles de recibida la queja. Si no hay respuesta para esta fecha, cuenta como rechazo."],
+      practice: ["Práctica local · no es texto del contrato", "Espera la respuesta escrita del Hotel al Paso 1", "En la práctica la respuesta escrita suele llegar el 5.º día hábil después de la reunión de Paso 1, hacia las 5 PM. Revisa ese día en lugar de todos los días."],
+      step2: ["Presentación del Paso 2", "Presenta al Gerente o a quien designe", "Si no se resuelve, dentro de 5 días hábiles después de la respuesta del Paso 1."],
+      step2Reply: ["Respuesta del Paso 2", "Vence la segunda respuesta por escrito del Hotel", "Dentro de 5 días hábiles de la presentación del Paso 2. Si no hay respuesta, cuenta como rechazo."],
+      step3: ["Plazo del Paso 3", "Envía a arbitraje", "Dentro de 20 días después de la respuesta del Paso 2, con copia al Empleador, o el asunto se considera cerrado."]
+    },
+
+    classification: "Clasificación", now: "hoy",
+    wagesLede: "Salarios mínimos por hora del Apéndice A, por clasificación. La columna vigente hoy está resaltada. Las filas en verde son tus propias clasificaciones (Banquet Server y Banquet Bartender). Los nombres de las clasificaciones se dejan en inglés, como aparecen en el contrato.",
+    wagesScroll: "Desliza hacia el lado para ver las seis fechas de vigencia &rarr;",
+    wagesStar: "* Incluido en el Apéndice A solo para fijar tarifas &mdash; no es una clasificación de trabajo aparte. Banquet Server sigue la tarifa de Server; Banquet Bartender sigue la tarifa de Front Bartender (\"Bartender Outlet\"), según el Artículo 43 y la carta aparte.",
+    wagesNote: "Estos son <em>mínimos</em> del contrato &mdash; nada impide que el Hotel pague más. Las clasificaciones con propina (Server, Room Service Server, Banquet Server y sus variantes \"with additional duties\") ganan propinas además de estas tarifas por hora; las demás no tienen propina."
+  }
+};
+
+function t(key){
+  const table = UI[LANG] || UI.en;
+  const v = key in table ? table[key] : UI.en[key];
+  if(typeof v === "function") return v.apply(null, Array.prototype.slice.call(arguments, 1));
+  return v;
+}
+
+/* Localized views of the data. English is the fallback for anything missing. */
+function artEs(a){ return isEs() && I18N_ES.art[a.id] || null; }
+function artTitle(a){ const e = artEs(a); return e ? e.t : a.title; }
+function artBody(a){ const e = artEs(a); return e ? e.b : a.body; }
+function artTip(a){ const e = artEs(a); return e ? (e.tip || "") : (a.tip || ""); }
+function catName(c){ return isEs() && I18N_ES.cat[c] || c; }
+function scenView(s){
+  const e = isEs() && I18N_ES.scen[SCENARIOS.indexOf(s)];
+  if(!e) return {title:s.title, tag:s.tag, situation:s.body.situation, contract:s.body.contract, actions:s.body.actions, note:s.body.note};
+  return {title:e.t, tag:e.tag, situation:e.sit, contract:e.c, actions:e.a, note:e.n};
+}
+function glDoc(d){ return isEs() && I18N_ES.gl.docs[d] || GUIDELINE_DOCS[d]; }
+function glTitle(g){ const e = isEs() && I18N_ES.gl.sec[g.id]; return e ? e.t : g.title; }
+function glItem(g, item){
+  const e = isEs() && I18N_ES.gl.sec[g.id];
+  const k = g.items.indexOf(item);
+  if(!e || k < 0) return item;
+  return [e.l ? e.l[k] : item[0], e.i[k]];
+}
+function pickLabel(p){ return isEs() && I18N_ES.picks[p.num] || p.label; }
+
+/* Text that a search looks through. In Spanish mode it covers both the
+   Spanish and the English, so contract terms like "PPT" or "long-end" and
+   English words still find things. */
+function artSearchText(a){
+  let s = [a.num, a.title, a.tags || "", a.body.join(" "), a.tip || ""].join(" ");
+  const e = artEs(a);
+  if(e) s += " " + [e.t, e.b.join(" "), e.tip || ""].join(" ");
+  return s.toLowerCase();
+}
+function scenSearchText(s){
+  let out = [s.title, s.tag, s.body.situation, s.body.contract.join(" "), s.body.actions.join(" "), s.body.note || ""].join(" ");
+  if(isEs()){ const v = scenView(s); out += " " + [v.title, v.tag, v.situation, v.contract.join(" "), v.actions.join(" "), v.note || ""].join(" "); }
+  return out.toLowerCase();
+}
+
+function applyStaticText(){
+  document.documentElement.lang = LANG;
+  document.querySelector(".brand-sub").textContent = t("brandSub");
+  const lb = document.getElementById("langBtn");
+  lb.textContent = t("langBtn");
+  lb.setAttribute("aria-label", t("langBtnLabel"));
+  lb.setAttribute("lang", isEs() ? "en" : "es");
+  document.getElementById("searchBox").placeholder = t("searchPlaceholder");
+  document.getElementById("tabNav").setAttribute("aria-label", t("tabsLabel"));
+  document.querySelectorAll("nav.tabs button[data-view]").forEach(b => b.textContent = t("tab_" + b.dataset.view));
+  document.getElementById("pageFoot").textContent = t("footer");
+  const ln = document.getElementById("langNote");
+  ln.textContent = t("langNote");
+  ln.hidden = !isEs();
+}
+
+function setLang(lang){
+  LANG = lang === "es" ? "es" : "en";
+  try { localStorage.setItem(LANG_KEY, LANG); } catch(e){}
+  applyStaticText();
+  const openIds = Array.from(document.querySelectorAll("details[open][id]")).map(d => d.id);
+  switchView(currentView, false);
+  openIds.forEach(id => { const n = document.getElementById(id); if(n) n.open = true; });
+}
+
 
 /* Give every article a unique element id. The three side letters share the
    label "Side Letter", so they get a number suffix. */
@@ -872,25 +2110,12 @@ function findArticle(num){ return ARTICLES.find(a => a.num === num); }
 
 function filterArticles(q){
   if(!q) return ARTICLES;
-  return ARTICLES.filter(a =>
-    a.num.toLowerCase().includes(q) ||
-    a.title.toLowerCase().includes(q) ||
-    (a.tags||"").toLowerCase().includes(q) ||
-    a.body.join(" ").toLowerCase().includes(q) ||
-    (a.tip||"").toLowerCase().includes(q)
-  );
+  return ARTICLES.filter(a => artSearchText(a).includes(q));
 }
 
 function filterScenarios(q){
   if(!q) return SCENARIOS;
-  return SCENARIOS.filter(s =>
-    s.title.toLowerCase().includes(q) ||
-    s.tag.toLowerCase().includes(q) ||
-    s.body.situation.toLowerCase().includes(q) ||
-    s.body.contract.join(" ").toLowerCase().includes(q) ||
-    s.body.actions.join(" ").toLowerCase().includes(q) ||
-    (s.body.note||"").toLowerCase().includes(q)
-  );
+  return SCENARIOS.filter(s => scenSearchText(s).includes(q));
 }
 
 /* ---------- DASHBOARD ---------- */
@@ -911,8 +2136,8 @@ const DASHBOARD_PICKS = [
 function renderDashboard(){
   const el = document.getElementById("view-dashboard");
   let html = `
-    <h2 style="font-size:24px;">Quick reference</h2>
-    <p class="lede">The provisions stewards reach for most. Tap any card to jump straight to that article, or use Search above for anything else.</p>
+    <h2 style="font-size:24px;">${t("dashTitle")}</h2>
+    <p class="lede">${esc(t("dashLede"))}</p>
     <div class="grid cols-2" style="margin-top:18px;">
   `;
   DASHBOARD_PICKS.forEach(p => {
@@ -920,37 +2145,37 @@ function renderDashboard(){
     html += `
       <button class="quick-card" onclick="jumpToArticle('${p.num}')">
         <span class="num">ART. ${esc(p.num)}</span>
-        <span class="ti">${esc(a ? a.title : "")}</span>
-        <span class="de">${esc(p.label)}</span>
+        <span class="ti">${esc(a ? artTitle(a) : "")}</span>
+        <span class="de">${esc(pickLabel(p))}</span>
       </button>`;
   });
   html += `</div>
 
-    <div class="section-label">Other tools</div>
+    <div class="section-label">${t("otherTools")}</div>
     <div class="grid cols-2">
       <button class="quick-card" onclick="switchView('scenarios')">
-        <span class="ti">Scenario Playbook</span>
-        <span class="de">${SCENARIOS.length} common situations with contract citations and an action checklist for each.</span>
+        <span class="ti">${t("tab_scenarios")}</span>
+        <span class="de">${esc(t("scenCardDe", SCENARIOS.length))}</span>
       </button>
       <button class="quick-card" onclick="switchView('banquet')">
-        <span class="ti">Banquet Guidelines</span>
-        <span class="de">Signed May 2025 server and bar staffing guidelines: call times, ratios, rotation, pop-ups, gratuity pools.</span>
+        <span class="ti">${t("tab_banquet")}</span>
+        <span class="de">${esc(t("banqCardDe"))}</span>
       </button>
       <button class="quick-card" onclick="switchView('clock')">
-        <span class="ti">Grievance Clock</span>
-        <span class="de">Enter the date of an incident and get every Article 20 deadline calculated automatically.</span>
+        <span class="ti">${t("tab_clock")}</span>
+        <span class="de">${esc(t("clockCardDe"))}</span>
       </button>
       <button class="quick-card" onclick="switchView('wages')">
-        <span class="ti">Wage Chart</span>
-        <span class="de">Full Appendix A minimum-rate table, with today's effective rate highlighted.</span>
+        <span class="ti">${t("tab_wages")}</span>
+        <span class="de">${esc(t("wagesCardDe"))}</span>
       </button>
       <button class="quick-card" onclick="switchView('articles')">
-        <span class="ti">All 55 Articles</span>
-        <span class="de">Browse the full contract by category, or search by keyword.</span>
+        <span class="ti">${t("allArticles")}</span>
+        <span class="de">${esc(t("allArticlesDe"))}</span>
       </button>
     </div>
 
-    <div class="note">This tool covers the executed Sept 1, 2024 &ndash; Aug 31, 2028 agreement between UNITE HERE Local 26 and the Omni Parker House. It's a working reference for handling day-to-day steward questions &mdash; always confirm exact wording in the signed contract before filing or citing language formally.</div>
+    <div class="note">${esc(t("dashNote"))}</div>
   `;
   el.innerHTML = html;
 }
@@ -961,30 +2186,30 @@ function renderArticles(filterText){
   const el = document.getElementById("view-articles");
   const q = (filterText || "").trim().toLowerCase();
   const list = filterArticles(q);
-  let html = `<h2 style="font-size:24px;">Contract Articles</h2>
-    <p class="lede">All 55 articles plus the appendices and side letters, grouped by topic.</p>`;
+  let html = `<h2 style="font-size:24px;">${t("tab_articles")}</h2>
+    <p class="lede">${esc(t("artLede"))}</p>`;
 
   if(q){
     const sc = filterScenarios(q).length;
-    if(sc) html += `<button class="also-match" onclick="switchView('scenarios')">${sc} scenario${sc===1?"":"s"} in the Playbook also match &ldquo;${esc(filterText.trim())}&rdquo; &rarr;</button>`;
+    if(sc) html += `<button class="also-match" onclick="switchView('scenarios')">${esc(t("alsoScen", sc, filterText.trim()))}</button>`;
     const gc = filterGuidelines(q).length;
-    if(gc) html += `<button class="also-match" onclick="switchView('banquet')">${gc} banquet guideline section${gc===1?"":"s"} also match &ldquo;${esc(filterText.trim())}&rdquo; &rarr;</button>`;
+    if(gc) html += `<button class="also-match" onclick="switchView('banquet')">${esc(t("alsoGuide", gc, filterText.trim()))}</button>`;
   }
 
   if(list.length === 0){
-    html += `<p class="no-results">No articles match "${esc(filterText)}". Try a different term, or check the Scenario Playbook.</p>`;
+    html += `<p class="no-results">${esc(t("noArticles", filterText))}</p>`;
     el.innerHTML = html;
     return;
   }
 
   if(q){
-    html += `<div class="section-label">${list.length} match${list.length===1?"":"es"}</div>`;
+    html += `<div class="section-label">${esc(t("matches", list.length))}</div>`;
     list.forEach(a => html += articleHtml(a));
   } else {
     CATEGORIES.forEach(cat => {
       const inCat = list.filter(a => a.cat === cat);
       if(inCat.length === 0) return;
-      html += `<div class="cat-heading">${esc(cat)}</div>`;
+      html += `<div class="cat-heading">${esc(catName(cat))}</div>`;
       inCat.forEach(a => html += articleHtml(a));
     });
   }
@@ -992,13 +2217,14 @@ function renderArticles(filterText){
 }
 
 function articleHtml(a){
-  let body = a.body.map(p => `<p>${esc(p)}</p>`).join("");
-  let tip = a.tip ? `<div class="art-tip"><b>Steward tip</b><span>${esc(a.tip)}</span></div>` : "";
+  let body = artBody(a).map(p => `<p>${esc(p)}</p>`).join("");
+  const tipText = artTip(a);
+  let tip = tipText ? `<div class="art-tip"><b>${t("stewardTip")}</b><span>${esc(tipText)}</span></div>` : "";
   return `
     <details class="article" id="${a.id}">
       <summary>
         <span class="art-badge">ART. ${esc(a.num)}</span>
-        <span class="art-title">${esc(a.title)}</span>
+        <span class="art-title">${esc(artTitle(a))}</span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </summary>
       <div class="art-body">${body}${tip}</div>
@@ -1029,45 +2255,46 @@ function renderScenarios(filterText){
   const el = document.getElementById("view-scenarios");
   const q = (filterText || "").trim().toLowerCase();
   const list = filterScenarios(q);
-  let html = `<h2 style="font-size:24px;">Scenario Playbook</h2>
-    <p class="lede">Realistic situations with the relevant contract language and a concrete action checklist for each.</p>`;
+  let html = `<h2 style="font-size:24px;">${t("tab_scenarios")}</h2>
+    <p class="lede">${esc(t("scenLede"))}</p>`;
 
   if(q){
     const ac = filterArticles(q).length;
-    if(ac) html += `<button class="also-match" onclick="switchView('articles')">${ac} contract article${ac===1?"":"s"} also match &ldquo;${esc(filterText.trim())}&rdquo; &rarr;</button>`;
+    if(ac) html += `<button class="also-match" onclick="switchView('articles')">${esc(t("alsoArt", ac, filterText.trim()))}</button>`;
   }
 
   if(list.length === 0){
-    html += `<p class="no-results">No scenarios match "${esc(filterText)}". Try Contract Articles instead.</p>`;
+    html += `<p class="no-results">${esc(t("noScen", filterText))}</p>`;
     el.innerHTML = html;
     return;
   }
 
-  html += `<div class="section-label">${list.length} scenario${list.length===1?"":"s"}</div>`;
+  html += `<div class="section-label">${esc(t("scenCount", list.length))}</div>`;
   list.forEach((s, i) => {
-    const contractItems = s.body.contract.map(c => `<li>${esc(c)}</li>`).join("");
-    const actionItems = s.body.actions.map(a => `<li>${esc(a)}</li>`).join("");
-    const note = s.body.note ? `<div class="scen-block"><h4>Note</h4><p>${esc(s.body.note)}</p></div>` : "";
-    const pills = s.arts.map(n => `<button type="button" class="pill" onclick="jumpToArticle('${n}')">Article ${esc(n)} &rarr;</button>`).join("");
+    const v = scenView(s);
+    const contractItems = v.contract.map(c => `<li>${esc(c)}</li>`).join("");
+    const actionItems = v.actions.map(a => `<li>${esc(a)}</li>`).join("");
+    const note = v.note ? `<div class="scen-block"><h4>${t("note")}</h4><p>${esc(v.note)}</p></div>` : "";
+    const pills = s.arts.map(n => `<button type="button" class="pill" onclick="jumpToArticle('${n}')">${esc(t("articlePill", n))}</button>`).join("");
     html += `
       <details class="scenario">
         <summary>
           <div class="scen-head">
-            <span class="scen-title">${esc(s.title)}</span>
+            <span class="scen-title">${esc(v.title)}</span>
           </div>
-          <div class="scen-tag">${esc(s.tag)}</div>
+          <div class="scen-tag">${esc(v.tag)}</div>
         </summary>
         <div class="scen-body">
           <div class="scen-block">
-            <h4>Situation</h4>
-            <p>${esc(s.body.situation)}</p>
+            <h4>${t("situation")}</h4>
+            <p>${esc(v.situation)}</p>
           </div>
           <div class="scen-block">
-            <h4>What the contract says</h4>
+            <h4>${t("contractSays")}</h4>
             <ul>${contractItems}</ul>
           </div>
           <div class="scen-block">
-            <h4>Steward action checklist</h4>
+            <h4>${t("checklist")}</h4>
             <ol>${actionItems}</ol>
           </div>
           ${note}
@@ -1096,7 +2323,7 @@ function addBusinessDays(date, n){
   return d;
 }
 function fmtDate(d){
-  return d.toLocaleDateString("en-US", {weekday:"short", year:"numeric", month:"short", day:"numeric"});
+  return d.toLocaleDateString(isEs() ? "es-US" : "en-US", {weekday:"short", year:"numeric", month:"short", day:"numeric"});
 }
 function daysFromToday(d){
   const today = new Date(); today.setHours(0,0,0,0);
@@ -1104,15 +2331,15 @@ function daysFromToday(d){
   return Math.round((dd - today) / 86400000);
 }
 function chipFor(diffDays){
-  if(diffDays < 0) return `<span class="chip danger">${Math.abs(diffDays)} day${Math.abs(diffDays)===1?"":"s"} past</span>`;
-  if(diffDays === 0) return `<span class="chip danger">Due today</span>`;
-  if(diffDays <= 5) return `<span class="chip warn">${diffDays} day${diffDays===1?"":"s"} left</span>`;
-  return `<span class="chip ok">${diffDays} days left</span>`;
+  if(diffDays < 0) return `<span class="chip danger">${esc(t("daysPast", Math.abs(diffDays)))}</span>`;
+  if(diffDays === 0) return `<span class="chip danger">${esc(t("dueToday"))}</span>`;
+  if(diffDays <= 5) return `<span class="chip warn">${esc(t("daysLeft", diffDays))}</span>`;
+  return `<span class="chip ok">${esc(t("daysLeft", diffDays))}</span>`;
 }
 
 function weekendName(d){
   const day = d.getDay();
-  return day === 6 ? "Saturday" : day === 0 ? "Sunday" : "";
+  return day === 6 ? t("saturday") : day === 0 ? t("sunday") : "";
 }
 
 const CLOCK_KEY = "stewardCompanion.clock";
@@ -1126,28 +2353,28 @@ function saveClockInputs(v){
 function renderClock(){
   const el = document.getElementById("view-clock");
   el.innerHTML = `
-    <h2 style="font-size:24px;">Grievance Clock</h2>
-    <p class="lede">Enter the date the incident happened (or the date the grievant reasonably should have known about it) to see every Article 20 deadline mapped out.</p>
+    <h2 style="font-size:24px;">${t("tab_clock")}</h2>
+    <p class="lede">${esc(t("clockLede"))}</p>
     <div class="card" style="margin-top:18px;">
       <div class="clock-form">
         <div class="field">
-          <label for="incidentDate">Incident / discovery date</label>
+          <label for="incidentDate">${t("incidentLabel")}</label>
           <input type="date" id="incidentDate">
         </div>
         <div class="field">
-          <label for="filingDate">Actual filing date (optional)</label>
+          <label for="filingDate">${t("filingLabel")}</label>
           <input type="date" id="filingDate">
         </div>
         <div class="field">
-          <label for="step1Date">Step 1 meeting date (optional)</label>
+          <label for="step1Date">${t("step1Label")}</label>
           <input type="date" id="step1Date">
         </div>
-        <button class="btn" onclick="calcClock()">Calculate deadlines</button>
-        <button class="btn ghost" onclick="resetClock()">Reset</button>
+        <button class="btn" onclick="calcClock()">${t("calcBtn")}</button>
+        <button class="btn ghost" onclick="resetClock()">${t("resetBtn")}</button>
       </div>
       <div id="clockResults"></div>
     </div>
-    <div class="note">Article 20 says "13 days", "15 days" and "20 days" without calling them business days, so this calculator counts those as calendar days. The 5-day reply windows are explicitly "business days" (Mon&ndash;Fri, no holiday calendar applied). If a deadline lands on a weekend or holiday, confirm the practical due date with your Business Agent. If your grievance is settled or answered at any step, that step's deadline no longer matters &mdash; only the next unresolved step does. Dates you enter stay on this device only.</div>
+    <div class="note">${esc(t("clockNote"))}</div>
   `;
   const saved = loadClockInputs();
   ["incidentDate","filingDate","step1Date"].forEach(id => {
@@ -1173,7 +2400,7 @@ function calcClock(quiet){
   const results = document.getElementById("clockResults");
   saveClockInputs({incidentDate:incidentStr, filingDate:filingStr, step1Date:step1Str});
   if(!incidentStr){
-    results.innerHTML = quiet ? "" : `<p class="no-results">Enter the incident/discovery date above.</p>`;
+    results.innerHTML = quiet ? "" : `<p class="no-results">${esc(t("enterIncident"))}</p>`;
     return;
   }
   const incident = new Date(incidentStr + "T00:00:00");
@@ -1188,27 +2415,28 @@ function calcClock(quiet){
   const step2Presentation = addBusinessDays(step1Reply, 5);
   const step2Reply = addBusinessDays(step2Presentation, 5);
   const step3Deadline = addDays(step2Reply, 20);
+  const C = t("clk");
 
   const items = [
     {
-      step:"Filing deadline",
-      title:"File the grievance in writing",
-      desc:"Within 13 days of the incident, or of when the grievant reasonably should have known about it.",
+      step:C.filing[0],
+      title:C.filing[1],
+      desc:C.filing[2],
       date:filingDeadline,
       urgent:true,
       calendarDays:true
     },
     {
-      step: filingIsAssumed ? "Step 1 target (using today as filing date)" : "Step 1 target",
-      title:"Step 1 meeting",
-      desc:"The Hotel and Union endeavor to meet within 15 days of the filing date.",
+      step: filingIsAssumed ? C.step1Assumed : C.step1[0],
+      title:C.step1[1],
+      desc:C.step1[2],
       date:step1Target,
       calendarDays:true
     },
     {
-      step:"Step 1 reply",
-      title:"Hotel's written reply is due",
-      desc:"Within 5 business days of the grievance being received. No reply by this date counts as a rejection.",
+      step:C.step1Reply[0],
+      title:C.step1Reply[1],
+      desc:C.step1Reply[2],
       date:step1Reply
     }
   ];
@@ -1216,9 +2444,9 @@ function calcClock(quiet){
   if(step1Str){
     const step1Meeting = new Date(step1Str + "T00:00:00");
     items.push({
-      step:"Local practice · not contract language",
-      title:"Watch for the Hotel's written Step 1 answer",
-      desc:"In practice the written answer usually arrives on the 5th business day after the Step 1 meeting, by about 5 PM. Check once then rather than every day.",
+      step:C.practice[0],
+      title:C.practice[1],
+      desc:C.practice[2],
       date:addBusinessDays(step1Meeting, 5),
       practice:true
     });
@@ -1226,21 +2454,21 @@ function calcClock(quiet){
 
   items.push(
     {
-      step:"Step 2 presentation",
-      title:"Present to the Manager/designee",
-      desc:"If unresolved, within 5 business days after the Step 1 reply.",
+      step:C.step2[0],
+      title:C.step2[1],
+      desc:C.step2[2],
       date:step2Presentation
     },
     {
-      step:"Step 2 reply",
-      title:"Hotel's second written reply is due",
-      desc:"Within 5 business days of the Step 2 presentation. No reply counts as a rejection.",
+      step:C.step2Reply[0],
+      title:C.step2Reply[1],
+      desc:C.step2Reply[2],
       date:step2Reply
     },
     {
-      step:"Step 3 deadline",
-      title:"Submit to arbitration",
-      desc:"Within 20 days after the Step 2 response, with a copy to the Employer, or the matter is considered closed.",
+      step:C.step3[0],
+      title:C.step3[1],
+      desc:C.step3[2],
       date:step3Deadline,
       urgent:true,
       calendarDays:true
@@ -1252,7 +2480,7 @@ function calcClock(quiet){
   items.forEach(it => {
     const diff = daysFromToday(it.date);
     const wk = it.calendarDays ? weekendName(it.date) : "";
-    const wkChip = wk ? `<span class="chip neutral">Falls on a ${wk}</span>` : "";
+    const wkChip = wk ? `<span class="chip neutral">${esc(t("fallsOn", wk))}</span>` : "";
     html += `
       <div class="tl-item${it.practice ? ' practice' : ''}">
         <div class="tl-dot-col"><div class="tl-dot" style="background:${it.urgent ? 'var(--accent)':'var(--rule)'};"></div></div>
@@ -1266,11 +2494,11 @@ function calcClock(quiet){
   });
   html += `</div>
     <div class="clock-actions">
-      <button class="btn ghost" onclick="copyClock()">Copy deadlines</button>
+      <button class="btn ghost" onclick="copyClock()">${t("copyBtn")}</button>
       <span class="copied" id="clockCopied"></span>
     </div>`;
   if(filingIsAssumed){
-    html = `<p class="lede" style="margin-top:20px;">Showing Step 1&ndash;3 targets assuming the grievance is filed <b>today</b>. Add an actual filing date above once you have one.</p>` + html;
+    html = `<p class="lede" style="margin-top:20px;">${t("assumedLede")}</p>` + html;
   }
   results.innerHTML = html;
 }
@@ -1278,11 +2506,11 @@ function calcClock(quiet){
 function copyClock(){
   if(!lastClockItems.length) return;
   const incident = document.getElementById("incidentDate").value;
-  const lines = [`Grievance deadlines (incident/discovery ${fmtDate(new Date(incident + "T00:00:00"))})`];
-  lastClockItems.forEach(it => lines.push(`- ${it.title}: ${fmtDate(it.date)}${it.practice ? " (local practice)" : ""}`));
-  lines.push("Article 20, Local 26 / Omni Parker House CBA. Confirm against the signed contract.");
+  const lines = [t("copyHead", fmtDate(new Date(incident + "T00:00:00")))];
+  lastClockItems.forEach(it => lines.push(`- ${it.title}: ${fmtDate(it.date)}${it.practice ? t("copyPractice") : ""}`));
+  lines.push(t("copyFoot"));
   const text = lines.join("\n");
-  const done = () => { const c = document.getElementById("clockCopied"); if(c) c.textContent = "Copied"; };
+  const done = () => { const c = document.getElementById("clockCopied"); if(c) c.textContent = t("copied"); };
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
   } else {
@@ -1311,9 +2539,9 @@ function currentWageColumnIndex(){
 function renderWages(){
   const el = document.getElementById("view-wages");
   const curIdx = currentWageColumnIndex();
-  let head = `<tr><th>Classification</th>`;
+  let head = `<tr><th>${t("classification")}</th>`;
   WAGE_DATE_LABELS.forEach((l,i) => {
-    head += `<th class="${i===curIdx?'current':''}">${esc(l)}${i===curIdx?' &bull; now':''}</th>`;
+    head += `<th class="${i===curIdx?'current':''}">${esc(l)}${i===curIdx?' &bull; '+t("now"):''}</th>`;
   });
   head += `</tr>`;
 
@@ -1329,17 +2557,17 @@ function renderWages(){
   });
 
   el.innerHTML = `
-    <h2 style="font-size:24px;">Wage Chart</h2>
-    <p class="lede">Appendix A minimum hourly rates by classification. The column in effect today is highlighted. Rows in green are your own classifications (Banquet Server &amp; Banquet Bartender).</p>
-    <p class="starred" style="margin-top:10px;">Scroll sideways to see all six effective dates &rarr;</p>
+    <h2 style="font-size:24px;">${t("tab_wages")}</h2>
+    <p class="lede">${t("wagesLede")}</p>
+    <p class="starred" style="margin-top:10px;">${t("wagesScroll")}</p>
     <div class="table-wrap" style="margin-top:8px;">
       <table>
         <thead>${head}</thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <p class="starred">* Included in Appendix A for rate-setting purposes only &mdash; not a separate job classification. Banquet Server tracks the Server rate; Banquet Bartender tracks the Front Bartender ("Bartender Outlet") rate, per Article 43 and the side letter.</p>
-    <div class="note">These are contractual <em>minimums</em> &mdash; nothing stops the Hotel from paying more. Tipped classifications (Server, Room Service Server, Banquet Server, and their "with additional duties" variants) earn tips on top of these hourly rates; all others are non-tipped.</div>
+    <p class="starred">${t("wagesStar")}</p>
+    <div class="note">${t("wagesNote")}</div>
   `;
 }
 
@@ -1555,24 +2783,26 @@ function filterGuidelines(q){
   if(!q) return GUIDELINES.map(g => ({g, items:g.items}));
   const out = [];
   GUIDELINES.forEach(g => {
-    const head = (g.title + " " + GUIDELINE_DOCS[g.doc].label).toLowerCase().includes(q);
-    const items = head ? g.items : g.items.filter(i => (i[0] + " " + i[1]).toLowerCase().includes(q));
+    const headText = g.title + " " + GUIDELINE_DOCS[g.doc].label + (isEs() ? " " + glTitle(g) + " " + glDoc(g.doc).label : "");
+    const head = headText.toLowerCase().includes(q);
+    const itemText = i => (i[0] + " " + i[1] + (isEs() ? " " + glItem(g, i).join(" ") : "")).toLowerCase();
+    const items = head ? g.items : g.items.filter(i => itemText(i).includes(q));
     if(items.length) out.push({g, items});
   });
   return out;
 }
 
 function guidelineHtml(g, items, open){
-  const rows = items.map(i => `<li><span class="gl-num">¶${esc(i[0])}</span><span>${esc(i[1])}</span></li>`).join("");
+  const rows = items.map(i => glItem(g, i)).map(i => `<li><span class="gl-num">¶${esc(i[0])}</span><span>${esc(i[1])}</span></li>`).join("");
   return `
     <details class="article guideline" id="${g.id}"${open ? " open" : ""}>
       <summary>
-        <span class="art-badge">${GUIDELINE_DOCS[g.doc].label}</span>
-        <span class="art-title">${esc(g.title)}</span>
+        <span class="art-badge">${esc(glDoc(g.doc).label)}</span>
+        <span class="art-title">${esc(glTitle(g))}</span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </summary>
       <div class="art-body"><ul class="gl-list">${rows}</ul>
-        <p class="gl-src">Source: ${esc(GUIDELINE_DOCS[g.doc].name)}</p></div>
+        <p class="gl-src">${t("source")}: ${esc(glDoc(g.doc).name)}</p></div>
     </details>`;
 }
 
@@ -1580,23 +2810,23 @@ function renderBanquet(filterText){
   const el = document.getElementById("view-banquet");
   const q = (filterText || "").trim().toLowerCase();
   const list = filterGuidelines(q);
-  let html = `<h2 style="font-size:24px;">Banquet Guidelines</h2>
-    <p class="lede">The signed banquet server and bartender/barback staffing guidelines, summarized with each paragraph number so you can find the exact wording.</p>
-    <div class="note" style="margin-top:12px;">These are side agreements to the CBA, not CBA articles. They are grievable under Article 20. These lines are summaries, so the signed document wins wherever they differ: quote the signed text when you file.</div>`;
+  let html = `<h2 style="font-size:24px;">${t("tab_banquet")}</h2>
+    <p class="lede">${esc(t("banqLede"))}</p>
+    <div class="note" style="margin-top:12px;">${esc(t("banqNote"))}</div>`;
 
   if(q){
     const ac = filterArticles(q).length;
-    if(ac) html += `<button class="also-match" onclick="switchView('articles')">${ac} contract article${ac===1?"":"s"} also match &ldquo;${esc(filterText.trim())}&rdquo; &rarr;</button>`;
+    if(ac) html += `<button class="also-match" onclick="switchView('articles')">${esc(t("alsoArt", ac, filterText.trim()))}</button>`;
   }
   if(list.length === 0){
-    html += `<p class="no-results">No guideline lines match "${esc(filterText)}". Try Contract Articles instead.</p>`;
+    html += `<p class="no-results">${esc(t("noGuide", filterText))}</p>`;
     el.innerHTML = html;
     return;
   }
   let lastDoc = "";
   list.forEach(({g, items}) => {
     if(g.doc !== lastDoc){
-      html += `<div class="cat-heading">${esc(GUIDELINE_DOCS[g.doc].name)}</div>`;
+      html += `<div class="cat-heading">${esc(glDoc(g.doc).name)}</div>`;
       lastDoc = g.doc;
     }
     html += guidelineHtml(g, items, !!q);
@@ -1628,14 +2858,7 @@ const VIEW_RENDERERS = {
   wages: () => renderWages()
 };
 
-const SEARCH_HINTS = {
-  dashboard: "Searches articles & scenarios by keyword, article number, or topic.",
-  articles: "Filtering Contract Articles. Try an article number, or a word like “overtime” or “suspension”.",
-  scenarios: "Filtering the Scenario Playbook by keyword.",
-  banquet: "Filtering the banquet guidelines. Try “call time”, “pop-up”, “ratio” or a paragraph number.",
-  clock: "Type here to search the contract articles.",
-  wages: "Type here to search the contract articles."
-};
+/* Search hints now live in the UI table (hint_<view>). */
 
 let currentView = "dashboard";
 
@@ -1658,7 +2881,7 @@ function switchView(view, updateHash){
   document.querySelectorAll("section.view").forEach(s => {
     s.classList.toggle("active", s.id === "view-" + view);
   });
-  document.getElementById("searchHint").textContent = SEARCH_HINTS[view];
+  document.getElementById("searchHint").textContent = t("hint_" + view);
   VIEW_RENDERERS[view]();
   if(updateHash !== false) setHash(view === "dashboard" ? "" : view);
 }
@@ -1706,6 +2929,7 @@ window.addEventListener("resize", updateHeaderHeight);
 if(window.ResizeObserver) new ResizeObserver(updateHeaderHeight).observe(document.querySelector("header.top"));
 
 /* initial render (opens the tab or article named in the link, if any) */
+applyStaticText();
 routeFromHash();
 
 /* Works offline once it has been opened online (handy in the basement halls). */

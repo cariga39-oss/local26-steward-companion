@@ -1,7 +1,7 @@
 /* Offline support for Steward Companion.
    The page is fetched fresh whenever there is signal (so contract updates show up
    right away) and falls back to the saved copy when there isn't. */
-const CACHE = "steward-companion-v2";
+const CACHE = "steward-companion-v3";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", event => {
