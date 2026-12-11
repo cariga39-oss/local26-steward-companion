@@ -318,6 +318,11 @@
     .clock-form .field, .clock-form .field input{width:100%;}
     .clock-form .btn{flex:1;}
   }
+  .gl-list{list-style:none; margin:0; padding:0;}
+  .gl-list li{display:flex; gap:10px; padding:7px 0; border-top:1px solid var(--rule); line-height:1.5;}
+  .gl-list li:first-child{border-top:0;}
+  .gl-num{flex:0 0 auto; min-width:54px; font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--accent); padding-top:2px;}
+  .gl-src{font-size:12px; opacity:.7; margin-top:10px;}
 </style>
 </head>
 <body>
@@ -340,6 +345,7 @@
       <button data-view="dashboard" class="active" role="tab" aria-selected="true">Dashboard</button>
       <button data-view="articles" role="tab" aria-selected="false">Contract Articles</button>
       <button data-view="scenarios" role="tab" aria-selected="false">Scenario Playbook</button>
+      <button data-view="banquet" role="tab" aria-selected="false">Banquet Guidelines</button>
       <button data-view="clock" role="tab" aria-selected="false">Grievance Clock</button>
       <button data-view="wages" role="tab" aria-selected="false">Wage Chart</button>
     </nav>
@@ -351,6 +357,7 @@
     <section class="view active" id="view-dashboard"></section>
     <section class="view" id="view-articles"></section>
     <section class="view" id="view-scenarios"></section>
+    <section class="view" id="view-banquet"></section>
     <section class="view" id="view-clock"></section>
     <section class="view" id="view-wages"></section>
   </main>
@@ -925,6 +932,10 @@ function renderDashboard(){
         <span class="ti">Scenario Playbook</span>
         <span class="de">${SCENARIOS.length} common situations with contract citations and an action checklist for each.</span>
       </button>
+      <button class="quick-card" onclick="switchView('banquet')">
+        <span class="ti">Banquet Guidelines</span>
+        <span class="de">Signed May 2025 server and bar staffing guidelines: call times, ratios, rotation, pop-ups, gratuity pools.</span>
+      </button>
       <button class="quick-card" onclick="switchView('clock')">
         <span class="ti">Grievance Clock</span>
         <span class="de">Enter the date of an incident and get every Article 20 deadline calculated automatically.</span>
@@ -956,6 +967,8 @@ function renderArticles(filterText){
   if(q){
     const sc = filterScenarios(q).length;
     if(sc) html += `<button class="also-match" onclick="switchView('scenarios')">${sc} scenario${sc===1?"":"s"} in the Playbook also match &ldquo;${esc(filterText.trim())}&rdquo; &rarr;</button>`;
+    const gc = filterGuidelines(q).length;
+    if(gc) html += `<button class="also-match" onclick="switchView('banquet')">${gc} banquet guideline section${gc===1?"":"s"} also match &ldquo;${esc(filterText.trim())}&rdquo; &rarr;</button>`;
   }
 
   if(list.length === 0){
@@ -1330,12 +1343,287 @@ function renderWages(){
   `;
 }
 
+/* ---------- BANQUET GUIDELINES ----------
+   Summaries of the signed side agreements, not the CBA itself.
+   Sources (Yuri's Drive):
+   - S = Omni Parker House Banquet Server Guidelines, signed May 24, 2025
+   - B = Omni Parker House Banquet Bartender and Barback Guidelines, signed May 24, 2025
+   - M = Memoranda of Agreement (Jan 23, 2025 bartender MOA; May 24, 2025 renovation MOA)
+   Each line keeps the document's own paragraph number. */
+
+const GUIDELINE_DOCS = {
+  S: {label:"SERVER", name:"Banquet Server Guidelines (signed May 24, 2025)"},
+  B: {label:"BAR", name:"Banquet Bartender & Barback Guidelines (signed May 24, 2025)"},
+  M: {label:"MOA", name:"Memoranda of Agreement"}
+};
+
+const GUIDELINES = [
+  {doc:"S", id:"bg-server-about", title:"What these guidelines are", items:[
+    ["Intro","An addendum to the CBA dated Sept 1, 2024 to Aug 31, 2028, effective when signed. If an issue comes up that the guidelines don't cover, the parties meet to negotiate."],
+    ["1","Must be printed and kept somewhere all banquet employees can reach it, for reference on request."],
+    ["2","Every banquet manager must know all of it and run every event by it."],
+    ["3","The guidelines are covered by the CBA grievance and arbitration procedure."],
+    ["37","Scheduling mistakes are grievable under the CBA. Management and the Union work together to avoid them and fix them quickly."]
+  ]},
+  {doc:"S", id:"bg-server-rotation", title:"Rotation wheel & order of scheduling", items:[
+    ["4","If the Hotel adjusts the rotation wheel for business reasons, it pays the server(s) who were skipped."],
+    ["56","The server next on the wheel gets the function with the earliest start time."],
+    ["58b","Wheels run in this order: breakfast, lunch, reception, dinner, cocktail."],
+    ["58c","A reception connected to a dinner: the reception staff also work the dinner, and are marked and charged for both."],
+    ["58d","A reception connected to a lunch: the reception staff also work the lunch. (The signed text says “marked and charged for both a dinner and reception” here, which reads like a typo for lunch. Check with the Union before relying on it.)"],
+    ["59","Order lists are used: 1) Long-End servers, 2) full-time coffee crew, 3) full-time bartenders, 4) full-time barbacks, 5) in-house staff, 6) on-call servers."],
+    ["54a","If a higher-paying function comes up and the next server on the list is working a lower-paying one, the last out on the first rotation is moved to the higher-paying function."],
+    ["8","Large parties with Long-End, coffee crew, bartenders, barbacks, overflow and in-house servers all working: buffet assignments are staffed from the bottom of the rotation up."],
+    ["7","Servers may work as bartender or barback when not scheduled to serve. The company keeps a list of servers qualified and interested."]
+  ]},
+  {doc:"S", id:"bg-server-overlap", title:"Overlapping functions", items:[
+    ["60a","If call times overlap and not all full-time servers are working, overlapping is not allowed."],
+    ["60b","If all Long-End, preferred, coffee crew and on-call servers are working, overlapping is allowed."],
+    ["60c","Overlap can't be more than 30 minutes."],
+    ["60d","It isn't overlapping when one function's end time equals the next function's call time."],
+    ["60e","Overlapping in the same room is allowed."],
+    ["60f","A server who can't work a shift because of an overlap gets a later-call shift if there is one. If there isn't, they are not marked and charged and stay next out on the rotation."],
+    ["60g","Coffee crew, bartender and barback shifts can't overlap the call or end time of a server shift."]
+  ]},
+  {doc:"S", id:"bg-server-changes", title:"Pop-ups, call-outs, swaps & office mistakes", items:[
+    ["55a","Less than 48 hours' notice: the office contacts the server next out on the wheel of the last scheduled day."],
+    ["55b–d","Accepts: marked and charged. Can't be reached: noted “left message”, not marked and charged. Declines: noted as declining, not marked and charged."],
+    ["55d1","Picked up by a server on the same list: no change to the rotation."],
+    ["55d2","Picked up by another classification: the office moves the server from the higher classification with the lowest gratuity function to the pop-up, unless the gratuity difference is $25 or less."],
+    ["55e","Finding a replacement or coverage is management's job."],
+    ["55g","Under 2 hours' notice: a free shift for lists that don't pool. Pooling lists are always marked and charged for every shift worked."],
+    ["13","When a server calls out and is replaced, the replacement goes to the end of their classification for that wheel, and both are charged. If the gratuity difference is $25 or less, management doesn't have to move servers between classifications."],
+    ["23–24","Gratuity change or pop-up: servers on the same list don't need to be moved. Within 48 hours, servers on different lists don't need to be moved if the difference is $25 or less (also 54b)."],
+    ["57","Office mistake found within 24 hours of the schedule going out: the office contacts the server who should have been scheduled. Accepts: marked and charged. Declines: not marked or charged, and the office goes to the next out."],
+    ["110–113","Swaps: same classification, same week. Email management; both servers reply accepting; the manager emails confirmation and notes it on the cover sheet and event orders. The replacement takes the original server's place."]
+  ]},
+  {doc:"S", id:"bg-server-drops", title:"Guarantee drops & cancellations", items:[
+    ["31","The server last out on the wheel is the one affected."],
+    ["32","Guarantee drops and the client doesn't pay gratuity on the original guarantee: the last-out server(s) are cancelled and unmarked."],
+    ["33","Client pays gratuity on the original guarantee: everyone still works and everyone is marked."],
+    ["34a–b","Guarantee drop or cancellation on the day of the event: everyone scheduled is paid the full gratuity on the original guarantee and is marked."],
+    ["34c","Exception: if the client cancels because of a national, regional or local disaster, calamity, catastrophe or a covid outbreak in their group, and doesn't pay the gratuity, the house doesn't pay it either."],
+    ["35","A server who requested off for a function that got cancelled stays marked and charged."]
+  ]},
+  {doc:"S", id:"bg-server-schedule", title:"Schedules, forecasts & changes", items:[
+    ["27","A 30-day forecast is emailed and posted every two weeks, for all lists. For full-time servers it should include all BEOs for the coming week."],
+    ["38","The schedule is posted and emailed and/or texted 72 hours ahead, at 6:00 PM."],
+    ["39","Long-End and on-call servers get the cover sheets, event orders and rotation sheets for the next 3 days."],
+    ["40–41","Changes are marked “Revised” on the event order and cover sheet, and listed in the body of the daily email. Management also calls or texts the servers affected. Servers check email and texts daily and confirm changes."],
+    ["42","A change after 6 PM within the 72 hours: management must reach the server by phone, text and email (if off premises), leave a voicemail or text, and confirm the server knows. The server confirms they got it."]
+  ]},
+  {doc:"S", id:"bg-server-calltimes", title:"Call times", items:[
+    ["Intro","Call times can be changed by mutual agreement of the Hotel and Union. For high-setup events (weddings, double-set buffets, VIP, elegant displays) management may schedule all servers for setup, no more than 3 hours before the event, and breakdown."],
+    ["9a","Boxed breakfast: 1 hour before. Deconstructed: 1.5 hours."],
+    ["9b","Plated breakfast: 2 hours before."],
+    ["9c","Breakfast and continental buffets (set tables or rolled silverware, or a small buffet with a small boxed breakfast): 2 hours before if the event starts 5:00 AM or later; 1.5 hours if it starts before 5:00 AM."],
+    ["11a","Boxed lunch: 1 hour before. Deconstructed: 1.5 hours."],
+    ["11b","Lunch buffets (set tables, rolled silverware, or with small boxed lunches) and plated lunches: 2 hours before."],
+    ["10a","Boxed dinner: 1 hour before. Deconstructed: 1.5 hours."],
+    ["10b","Dinner buffets (set tables or rolled silverware) and plated dinners: 2 hours before."],
+    ["10c","Small multiple buffets and small boxed dinners: 2 hours before the first event. Extra items or a different setup: call time can be discussed with the Union and servers before scheduling."],
+    ["12a","Reception with hot and cold action stations: 2 hours before."],
+    ["12b","Reception with cold food only: 1.5 hours before (also 82)."],
+    ["12c","Reception with hot displayed canapés only: 2 hours before."],
+    ["12d","Reception with passed food only: 1 hour before."],
+    ["90","Tastings: 1 hour before."]
+  ]},
+  {doc:"S", id:"bg-server-mealperiods", title:"Meal periods", items:[
+    ["91","Breakfast: served until 9:59 AM. Lunch: 10:00 AM to 2:59 PM. Dinner: 3:00 PM and later. Reception: any time."],
+    ["87","Any function with no set tables and no roll-ups counts as a reception, in every meal period."]
+  ]},
+  {doc:"S", id:"bg-server-ratios", title:"Staffing ratios", items:[
+    ["Intro","Add a server when the extra guests are 10% or more over the ratio. Example from the text, 1 server per 40: 42 guests gets one server, 45 guests gets two."],
+    ["61","Boxed breakfast: 1 per 150."],
+    ["62","Breakfast buffet with boxed breakfast: 1 per 40 total guests. One crew works both only if same time frame, rooms close together, and no more than 2 rooms when one is boxed."],
+    ["63","Breakfast buffet with set tables: 1 per 30, plus 1 per 100 guests for the buffet lines."],
+    ["64","Breakfast buffet with rolled silverware: 1 per 40."],
+    ["65","Plated breakfast: 1 per 25."],
+    ["66","Continental buffet with rolled silverware: 1 per 40. Continentals with one or more hot items are staffed only with servers."],
+    ["67","Continental buffet with set tables: 1 per 30, servers only whatever is served, plus 1 per 100 for the buffet lines."],
+    ["68","Continental assigned to coffee crew: 1 per 150."],
+    ["22","Continental breakfast with one hot item other than oatmeal, boiled eggs or cinnamon buns: staffed with Long-End servers as a coffee break function."],
+    ["74","Boxed lunch: 1 per 150."],
+    ["75","Lunch buffet with set tables: 1 per 30, plus 1 per 100 for the buffet lines."],
+    ["76","Lunch buffet with rolled silverware: 1 per 40."],
+    ["77","Lunch buffet with an all-day soda station: the lunch servers and coffee server decide who covers it, with management's approval."],
+    ["78","Plated lunch: 1 per 20."],
+    ["69","Boxed dinner: 1 per 150."],
+    ["70","Dinner buffet with roll-ups and boxed dinners: 1 per 40 total guests (same pairing limits as 62). Dinner buffet with one served item: 1 per 30."],
+    ["71","Dinner buffet with set tables: 1 per 30, plus 1 per 100 for the buffet lines."],
+    ["72","Dinner buffet with rolled silverware: 1 per 40."],
+    ["73","Plated dinner, standard or with menu choice: 1 per 20. Hand service (no trays): 1 per 15."]
+  ]},
+  {doc:"S", id:"bg-server-receptions", title:"Receptions", items:[
+    ["79a","Staffed first with Long-End servers by the wheel, unless other events pay more gratuity. Normal guideline: 1 per 50."],
+    ["79b","If the guest asks for extra servers, everyone working still gets the gratuity they would have had at guideline staffing."],
+    ["79c","Same group, multiple rooms in the same area: staffed as one function."],
+    ["79d","Reception before a dinner plus a post-reception for the same group: the last-out servers work both, staffed by ratio, and are marked for only one reception."],
+    ["80","Action stations and hot food: 1 per 75. If set tables are needed it becomes a buffet dinner."],
+    ["81","Dessert reception in the same area as a plated dinner with no dessert on the event order: staffed as part of the dinner. If the dinner has dessert too, staff the dessert reception on the reception wheel at the cold-food ratio."],
+    ["82","Displayed cold food only: 1 per 100. Call time 1.5 hours."],
+    ["83","Displayed hot canapés only: 1 per 50 up to 100 guests, 1 per 75 up to 200, 1 per 100 over 200."],
+    ["88","Passed food only: same tiers, 1 per 50 / 75 / 100."],
+    ["89","Soup and chowder stations only: same tiers, 1 per 50 / 75 / 100."],
+    ["84","Dried snacks with dips or sauces: 1 per 100."],
+    ["85","Dried snacks only: barbacks, 1 barback per 2 bartenders. Up to 3 rooms and 250 guests, rooms close together."],
+    ["86","Reception linked to a meeting: with a bar, a bartender and servers. No bar, coffee crew for displayed items and servers for passed items. Self-service bar, servers (barbacks if only dried snacks)."]
+  ]},
+  {doc:"S", id:"bg-server-closing", title:"Closing functions, programs & continuous service", items:[
+    ["14, 16, 18","No program (plated or buffet breakfast and lunch, dinner buffets): all servers stay to break down and close the function."],
+    ["15a","A “program” (standby) is when food service is done and staff are asked to leave the room."],
+    ["15b, 17b","During a program management may assign continuous service in 10-minute rotations. Announced at pre-shift, assigned from the bottom up, never more than one hour."],
+    ["15c, 17d","Servers who stay to clear during a program are taken from the bottom of the rotation."],
+    ["17a","Buffets with a program: everyone stays until all food buffets are closed."],
+    ["15d, 17e","Clearing ratios: 1 server per 3 tables (dinner plates, dessert plates, cups, water glasses); 1 per 5 (dessert plates, cups, glasses); 1 per 7 (cups and glasses); 1 per 10 (water glasses only)."],
+    ["19","Plated dinner, no program: everyone stays until all duties are done. Added tables or extra covers go to the front of the room; extra gratuity goes into the pool by classification, and extra covers are paid at the CBA rate. Servers mark extra covers on the office spreadsheet. The manager walks the room before signing servers out."],
+    ["20","Plated dinner with a program: clearing staff come from the bottom of the rotation. 1 per 3 tables with dinner and dessert plates; 1 per 5 with dessert plates."],
+    ["21","Receptions: once stations and food are cleared, keep 1 server per 100 guests until the event ends, starting from last out on the wheel."],
+    ["53","Continuous service (to maintain the room after dinner): decided before scheduling where possible, marked on cover sheets 72 hours ahead, otherwise announced at pre-shift. Staffed by last out. 1 server per 100 guests for up to one hour after dessert."]
+  ]},
+  {doc:"S", id:"bg-server-gratuities", title:"Gratuities & service charges", items:[
+    ["28","Servers get all gratuities and service charges per the CBA."],
+    ["29","Pooled by week and by job classification, whatever the event length. One share per event worked. Weekly share value = the week's total ÷ the week's shares."],
+    ["30","Events worked by other classifications alongside full-time servers aren't in the full-time pool."],
+    ["36","Every Monday each server gets an individual breakdown for the prior week (Saturday to Friday), for all lists. Discrepancies follow the CBA process."],
+    ["46","Gratuities are posted daily in a binder in the banquet office for the previous day: room, BEO number, servers, closing check total, and gratuity per server."],
+    ["43–45","Servers pass beverages for up to the first 15 minutes of a reception, get full gratuity on the alcohol passed, and turn in a consumption sheet with the count."],
+    ["51","Cocktail servers are on a separate “cocktail server wheel”: a free shift, not in the Long-End pool, paid a $100 flat fee plus server hourly rate plus gratuity on all beverages passed."],
+    ["90","Tastings: $100 flat fee plus gratuity on any wine served. Outlet tastings use outlet servers; function-room tastings use banquet servers."],
+    ["98","A guest asks a server for a drink during an event: the gratuity goes to the bartender pool, the server serves it, and the service charge isn't matched."]
+  ]},
+  {doc:"S", id:"bg-server-attendance", title:"Attendance & pre-meal", items:[
+    ["5","No call/no show: a server who reports to the assigned room 30 minutes after the scheduled start time is marked a no-call and sent home for the day."],
+    ["6","15 minutes or more after the scheduled call time is late. A late server is sent home for that shift but can still work their next shift that day."],
+    ["47","Don't punch in more than 5 minutes before call time."],
+    ["48, 92","Report in full uniform, on time, to the assigned room."],
+    ["49","Before staff arrive, the manager walks the rooms to check sets and that equipment picks are in place (in a designated area if guests are in the room)."],
+    ["50","At call time the manager hands out the event order, buffet signage and floor plan with table assignments, and reviews the important details."]
+  ]},
+  {doc:"S", id:"bg-server-duties", title:"Server duties & what isn't the server's job", items:[
+    ["93","Servers pick up napkins, set their tables, know the menu, keep back areas clean, place table and buffet décor, polish china, glass and silver, clear tables, break down buffets, fill salt, pepper and sugar, handle equipment with care, and give good service."],
+    ["94","Not the server's job: restocking dry goods (coffee, tea, cereal, juice, sterno, ketchup and the like) or soda and water requisitions."],
+    ["95, 97","Servers are encouraged to help barbacks clear glasses and bottles. When a bar closes, barbacks sweep the room for empty glassware at the end of their shift."],
+    ["96","Banquet housemen remove linen, whatever is on the tables."],
+    ["99","Servers handle menus only on their own tables."],
+    ["100","No eating function food without approval from the executive chef or a banquet manager."],
+    ["101","Arranging buffet tables is lateral service only, not a permanent job combination."],
+    ["52","Large coffee breaks: extra staff come from a voluntary list, in order: Long-End servers, full-time bartenders, full-time barbacks, in-house staff, on-call. Coffee break shifts can't overlap."],
+    ["25–26","Culinary: whoever works an action station cleans it and removes leftover product. The chef picks the plating; culinary plates all food, including pastries and condiments. Stewards plate the roll baskets."],
+    ["103–109","Stewarding delivers all equipment at least 30 minutes before server call time (to the nearest pantry on the same floor if guests are still in the room), brings any missing items, and removes the pick once servers finish setup."],
+    ["114","The parties consult if there are concerns about table assignments."]
+  ]},
+  {doc:"B", id:"bg-bar-pay", title:"Bartender & barback pay", items:[
+    ["1","Cash bars: bartenders get gratuity on all sales, with a minimum of the current rate on $500 in sales per hour, or actual sales if higher. Partially hosted bars and drink-ticket bars aren't cash bars."],
+    ["2","Bartenders staffed by the guideline get the outlet bartender hourly rate plus gratuities per the CBA."],
+    ["2A–C","Extra bartenders above the guideline get the outlet hourly rate plus a service fee: the current bartender fee minus $25, at least $150. Another fee for each further two-hour segment past two hours. This is instead of a share of the event pool."],
+    ["3","Servers pass alcohol for more than 15 minutes: bartenders and barbacks get matching gratuity at CBA rates."],
+    ["4","Servers pass alcohol for less than 15 minutes: barbacks get CBA rates on all alcohol passed. More than 15 minutes: a cocktail server is scheduled, and barbacks get CBA rates from both cocktail servers and bartenders."],
+    ["5","Tastings: bartenders get a $100 fee on top of hourly pay."],
+    ["6","Full-time and preferred bartenders pool weekly, split by event hours worked (the times on each event order)."],
+    ["7","Full-time barbacks pool weekly by hours worked. Other barbacks pool weekly by hours and barbacks worked."]
+  ]},
+  {doc:"B", id:"bg-bar-staffing", title:"Bar staffing & scheduling", items:[
+    ["2","Cash bars: full-time bartenders at 1 per 100 guests, with a 10-guest buffer. The 2nd bartender is added at 111 guests, the 3rd at 211."],
+    ["8–9","At least 2 full-time bartenders and at least 2 full-time barbacks."],
+    ["10","Full-time bartenders are scheduled by rotation, and the wheel isn't reset. Barbacks are scheduled by seniority by list, giving the most senior up to 40 hours."],
+    ["11","Full-time bartenders may switch shifts with each other with a manager's written OK. Same for full-time barbacks."],
+    ["12","Call time: bartenders 2 hours before the event. Barbacks normally 4 hours before."],
+    ["13","Several bars at once: full-time bartenders and barbacks choose their bar."],
+    ["16","One barback for every two bars."],
+    ["17","Barbacks move bars, but never alone. If only one barback is on, a manager or supervisor may help, and the Union won't grieve that."],
+    ["18","Bartender shifts go in order to: full-time bartenders, full-time barbacks, a combined list of full-time coffee crew and servers on rotation (trained and willing), in-house bartenders, on-call bartenders."],
+    ["19","Barback shifts go in order to: full-time barbacks, part-time barbacks, a combined list of full-time bartenders, coffee crew and servers on rotation (trained and willing), in-house barbacks, other qualified in-house staff."]
+  ]},
+  {doc:"B", id:"bg-bar-reports", title:"Bar sales reports & disputes", items:[
+    ["14","Managers give total sales, consumption and gratuity for each bar on the Monday after the event, and to all full-time bartenders and barbacks at the end of each week."],
+    ["15","A 30-day forecast is emailed and posted every two weeks; for full-time bartenders and barbacks it includes all BEOs for the coming week."],
+    ["20","Gratuities are posted daily in the banquet office binder (room, BEO, staff, closing check, gratuity per person), with an itemized list of sales and consumption for matched gratuity."],
+    ["21","Disputes go through the CBA grievance and arbitration procedure."]
+  ]},
+  {doc:"M", id:"bg-moa", title:"Related MOAs", items:[
+    ["Jan 23, 2025","Banquet Bartender MOA: settled the open bartender staffing grievances, set interim guidelines (bartender on the bar 1 hour before service; 1 per 100 guests up to 400), made bartenders whole for 2024 weddings not staffed by those guidelines (except strike dates Sept 19–21 and Oct 14–20, 2024), and withdrew the arbitration. Its own ¶1 says later negotiated guidelines replace it, so the May 2025 bar guidelines above govern now."],
+    ["May 24, 2025 ¶4","Renovation MOA: confirms the server and bartender/barback guidelines were renegotiated at the same time."],
+    ["May 24, 2025 ¶3d","Banquet events in the Parker's Bar space: when the bar is normally closed, banquet workers staff them; during the bar's usual hours, the work is offered first to Parker's Bar employees."]
+  ]}
+];
+
+function guidelineText(g){
+  return (g.title + " " + GUIDELINE_DOCS[g.doc].name + " " + g.items.map(i => i[0] + " " + i[1]).join(" ")).toLowerCase();
+}
+function filterGuidelines(q){
+  if(!q) return GUIDELINES.map(g => ({g, items:g.items}));
+  const out = [];
+  GUIDELINES.forEach(g => {
+    const head = (g.title + " " + GUIDELINE_DOCS[g.doc].label).toLowerCase().includes(q);
+    const items = head ? g.items : g.items.filter(i => (i[0] + " " + i[1]).toLowerCase().includes(q));
+    if(items.length) out.push({g, items});
+  });
+  return out;
+}
+
+function guidelineHtml(g, items, open){
+  const rows = items.map(i => `<li><span class="gl-num">¶${esc(i[0])}</span><span>${esc(i[1])}</span></li>`).join("");
+  return `
+    <details class="article guideline" id="${g.id}"${open ? " open" : ""}>
+      <summary>
+        <span class="art-badge">${GUIDELINE_DOCS[g.doc].label}</span>
+        <span class="art-title">${esc(g.title)}</span>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </summary>
+      <div class="art-body"><ul class="gl-list">${rows}</ul>
+        <p class="gl-src">Source: ${esc(GUIDELINE_DOCS[g.doc].name)}</p></div>
+    </details>`;
+}
+
+function renderBanquet(filterText){
+  const el = document.getElementById("view-banquet");
+  const q = (filterText || "").trim().toLowerCase();
+  const list = filterGuidelines(q);
+  let html = `<h2 style="font-size:24px;">Banquet Guidelines</h2>
+    <p class="lede">The signed banquet server and bartender/barback staffing guidelines, summarized with each paragraph number so you can find the exact wording.</p>
+    <div class="note" style="margin-top:12px;">These are side agreements to the CBA, not CBA articles. They are grievable under Article 20. These lines are summaries, so the signed document wins wherever they differ: quote the signed text when you file.</div>`;
+
+  if(q){
+    const ac = filterArticles(q).length;
+    if(ac) html += `<button class="also-match" onclick="switchView('articles')">${ac} contract article${ac===1?"":"s"} also match &ldquo;${esc(filterText.trim())}&rdquo; &rarr;</button>`;
+  }
+  if(list.length === 0){
+    html += `<p class="no-results">No guideline lines match "${esc(filterText)}". Try Contract Articles instead.</p>`;
+    el.innerHTML = html;
+    return;
+  }
+  let lastDoc = "";
+  list.forEach(({g, items}) => {
+    if(g.doc !== lastDoc){
+      html += `<div class="cat-heading">${esc(GUIDELINE_DOCS[g.doc].name)}</div>`;
+      lastDoc = g.doc;
+    }
+    html += guidelineHtml(g, items, !!q);
+  });
+  el.innerHTML = html;
+}
+
+function showGuideline(id, updateHash){
+  document.getElementById("searchBox").value = "";
+  switchView("banquet", false);
+  if(updateHash) setHash(id);
+  requestAnimationFrame(() => {
+    const node = document.getElementById(id);
+    if(node){
+      node.open = true;
+      node.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  });
+}
+
 /* ---------- TABS / SEARCH / INIT ---------- */
 
 const VIEW_RENDERERS = {
   dashboard: () => renderDashboard(),
   articles: () => renderArticles(document.getElementById("searchBox").value),
   scenarios: () => renderScenarios(document.getElementById("searchBox").value),
+  banquet: () => renderBanquet(document.getElementById("searchBox").value),
   clock: () => renderClock(),
   wages: () => renderWages()
 };
@@ -1344,6 +1632,7 @@ const SEARCH_HINTS = {
   dashboard: "Searches articles & scenarios by keyword, article number, or topic.",
   articles: "Filtering Contract Articles. Try an article number, or a word like “overtime” or “suspension”.",
   scenarios: "Filtering the Scenario Playbook by keyword.",
+  banquet: "Filtering the banquet guidelines. Try “call time”, “pop-up”, “ratio” or a paragraph number.",
   clock: "Type here to search the contract articles.",
   wages: "Type here to search the contract articles."
 };
@@ -1378,6 +1667,8 @@ function routeFromHash(){
   const h = decodeURIComponent(location.hash.slice(1));
   if(h.startsWith("art-") && ARTICLES.some(a => a.id === h)){
     showArticle(h, false);
+  } else if(h.startsWith("bg-") && GUIDELINES.some(g => g.id === h)){
+    showGuideline(h, false);
   } else {
     switchView(VIEW_RENDERERS[h] ? h : "dashboard", false);
   }
@@ -1392,7 +1683,7 @@ document.getElementById("tabNav").addEventListener("click", e => {
 
 document.getElementById("searchBox").addEventListener("input", e => {
   const v = e.target.value;
-  if(v.trim() && currentView !== "articles" && currentView !== "scenarios"){
+  if(v.trim() && currentView !== "articles" && currentView !== "scenarios" && currentView !== "banquet"){
     // Search only filters Articles and Scenarios, so jump there instead of ignoring the typing.
     switchView("articles");
     document.getElementById("searchBox").value = v;
@@ -1400,6 +1691,7 @@ document.getElementById("searchBox").addEventListener("input", e => {
   }
   if(currentView === "articles") renderArticles(v);
   if(currentView === "scenarios") renderScenarios(v);
+  if(currentView === "banquet") renderBanquet(v);
 });
 
 window.addEventListener("popstate", routeFromHash);
