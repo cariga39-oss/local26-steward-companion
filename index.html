@@ -281,6 +281,20 @@
   .starred{color:var(--text-soft); font-size:11.5px; margin-top:8px;}
   .highlight-row td{background:var(--ok-soft) !important;}
 
+  /* Time Off & Benefits */
+  .ben-table th, .ben-table td{white-space:normal; text-align:left; vertical-align:top;}
+  .ben-table th:first-child, .ben-table td:first-child{position:static; min-width:120px; font-weight:600;}
+  .ben-table td:nth-child(2){min-width:180px;}
+  .ben-vac td:first-child{font-weight:600;}
+  .ben-vac td:nth-child(2){font-weight:700; color:var(--accent);}
+  .ben-wrap{margin-top:8px;}
+  td.cite-cell{white-space:nowrap; width:1%;}
+  .pill.cite{white-space:nowrap; vertical-align:middle;}
+  .cat-heading .pill.cite{margin-left:6px; font-weight:400;}
+  .ben-list{margin:6px 0 0 18px; display:flex; flex-direction:column; gap:8px; font-size:14px;}
+  .ben-out p{margin-top:6px; font-size:14px;}
+  #ben-calc, .cat-heading[id^="ben-"]{scroll-margin-top:calc(var(--header-h) + 12px);}
+
   footer.pagefoot{
     max-width:920px; margin:44px auto 0; padding:20px 16px 0; border-top:1px solid var(--rule);
     color:var(--text-soft); font-size:12px;
@@ -349,6 +363,7 @@
       <button data-view="dashboard" class="active" role="tab" aria-selected="true">Dashboard</button>
       <button data-view="articles" role="tab" aria-selected="false">Contract Articles</button>
       <button data-view="scenarios" role="tab" aria-selected="false">Scenario Playbook</button>
+      <button data-view="benefits" role="tab" aria-selected="false">Time Off &amp; Benefits</button>
       <button data-view="banquet" role="tab" aria-selected="false">Banquet Guidelines</button>
       <button data-view="clock" role="tab" aria-selected="false">Grievance Clock</button>
       <button data-view="wages" role="tab" aria-selected="false">Wage Chart</button>
@@ -362,6 +377,7 @@
     <section class="view active" id="view-dashboard"></section>
     <section class="view" id="view-articles"></section>
     <section class="view" id="view-scenarios"></section>
+    <section class="view" id="view-benefits"></section>
     <section class="view" id="view-banquet"></section>
     <section class="view" id="view-clock"></section>
     <section class="view" id="view-wages"></section>
@@ -430,7 +446,7 @@ const ARTICLES = [
 ]},
 
 {num:"8", title:"Holidays", cat:"Time Off & Leave", tags:"holidays juneteenth pay eligibility sick callout forfeit", body:[
-`Seven paid holidays: New Year's Day, MLK Day, Washington's Birthday, Memorial Day, July 4th, Labor Day, Thanksgiving, and Christmas — plus Juneteenth starting June 19, 2026.`,
+`Eight paid holidays: New Year's Day, MLK Day, Washington's Birthday, Memorial Day, July 4th, Labor Day, Thanksgiving, and Christmas — plus Juneteenth starting June 19, 2026.`,
 `To be eligible, a regular full- or part-time employee with seniority must work during the holiday week or the preceding week (this work requirement doesn't apply to regular banquet employees). Part-timers are paid pro-rata. Employees who work the holiday get holiday pay plus their regular rate for the hours worked.`,
 `If an employee is scheduled to work the holiday and calls out sick, they forfeit holiday pay (but can use a PPT day if available). The same forfeiture applies to calling out sick on the last scheduled day immediately before or after the holiday.`,
 `The Hotel also provides a $20 gift card before Thanksgiving and another on or before December 23 each year.`
@@ -921,7 +937,7 @@ const I18N_ES = {
   "art-8": {
    "t": "Días Feriados",
    "b": [
-    "Siete feriados pagados: Año Nuevo, Día de MLK, Cumpleaños de Washington, Memorial Day, 4 de julio, Labor Day, Thanksgiving y Navidad, más Juneteenth a partir del 19 de junio de 2026.",
+    "Ocho feriados pagados: Año Nuevo, Día de MLK, Cumpleaños de Washington, Memorial Day, 4 de julio, Labor Day, Thanksgiving y Navidad, más Juneteenth a partir del 19 de junio de 2026.",
     "Para tener derecho, un empleado regular de tiempo completo o medio tiempo con antigüedad debe trabajar durante la semana del feriado o la semana anterior (este requisito no aplica a los empleados regulares de banquetes). Los de medio tiempo cobran en proporción. Quienes trabajan el feriado reciben el pago del feriado más su tarifa normal por las horas trabajadas.",
     "Si un empleado está programado para trabajar el feriado y se reporta enfermo, pierde el pago del feriado (pero puede usar un día PPT si tiene). Lo mismo aplica si se reporta enfermo el último día programado justo antes o justo después del feriado.",
     "El Hotel también da una tarjeta de regalo de $20 antes de Thanksgiving y otra a más tardar el 23 de diciembre de cada año."
@@ -1877,6 +1893,10 @@ const UI = {
     hint_banquet: "Filtering the banquet guidelines. Try “call time”, “pop-up”, “ratio” or a paragraph number.",
     hint_clock: "Type here to search the contract articles.",
     hint_wages: "Type here to search the contract articles.",
+    tab_benefits: "Time Off & Benefits",
+    hint_benefits: "Type here to search the contract articles.",
+    benCardDe: "Vacation by years of service, how PPT is earned and cashed out, other paid time off and benefit funds, with a hire-date helper.",
+    alsoBen: q => `The Time Off & Benefits tab also matches “${q}” →`,
     footer: "Built from the executed UNITE HERE Local 26 – Omni Parker House agreement (Sept 1, 2024 – Aug 31, 2028), signed May 12, 2025. Summaries here are a working reference, not a legal substitute — when filing a grievance or citing language to management, confirm exact wording against the signed agreement. When this tool and the contract disagree, the contract wins.",
     langNote: "",
 
@@ -1959,6 +1979,10 @@ const UI = {
     hint_banquet: "Filtrando las pautas de banquetes. Prueba “hora de llamada”, “propina”, “proporción” o un número de párrafo.",
     hint_clock: "Escribe aquí para buscar en los artículos del contrato.",
     hint_wages: "Escribe aquí para buscar en los artículos del contrato.",
+    tab_benefits: "Vacaciones y Beneficios",
+    hint_benefits: "Escribe aquí para buscar en los artículos del contrato.",
+    benCardDe: "Vacaciones por años de servicio, cómo se gana y se cobra el PPT, otro tiempo libre pagado y los fondos de beneficios, con una ayuda por fecha de contratación.",
+    alsoBen: q => `La sección de Vacaciones y Beneficios también coincide con “${q}” →`,
     footer: "Hecho a partir del contrato firmado entre UNITE HERE Local 26 y el Omni Parker House (1 de septiembre de 2024 al 31 de agosto de 2028), firmado el 12 de mayo de 2025. Estos resúmenes son una referencia de trabajo, no un sustituto legal. Al presentar una queja o citar el texto ante la gerencia, confirma las palabras exactas en el contrato firmado. Esta versión en español es una traducción de trabajo: el contrato y las pautas firmados en inglés son los que valen.",
     langNote: "Traducción de trabajo. El contrato y las pautas firmados en inglés son los que valen; si algo aquí no coincide, manda el texto en inglés. Los números de artículo y de párrafo son los mismos que en el original.",
 
@@ -2153,6 +2177,10 @@ function renderDashboard(){
 
     <div class="section-label">${t("otherTools")}</div>
     <div class="grid cols-2">
+      <button class="quick-card" onclick="switchView('benefits')">
+        <span class="ti">${t("tab_benefits")}</span>
+        <span class="de">${esc(t("benCardDe"))}</span>
+      </button>
       <button class="quick-card" onclick="switchView('scenarios')">
         <span class="ti">${t("tab_scenarios")}</span>
         <span class="de">${esc(t("scenCardDe", SCENARIOS.length))}</span>
@@ -2194,6 +2222,7 @@ function renderArticles(filterText){
     if(sc) html += `<button class="also-match" onclick="switchView('scenarios')">${esc(t("alsoScen", sc, filterText.trim()))}</button>`;
     const gc = filterGuidelines(q).length;
     if(gc) html += `<button class="also-match" onclick="switchView('banquet')">${esc(t("alsoGuide", gc, filterText.trim()))}</button>`;
+    if(benSearchText().includes(q)) html += `<button class="also-match" onclick="switchView('benefits')">${esc(t("alsoBen", filterText.trim()))}</button>`;
   }
 
   if(list.length === 0){
@@ -2847,6 +2876,343 @@ function showGuideline(id, updateHash){
   });
 }
 
+/* ---------- TIME OFF & BENEFITS ----------
+   Quick tables for the questions members ask most: vacation by years of
+   service, how PPT is earned and cashed out, other paid time off, and the
+   benefit funds. Every line carries its article (and section where the
+   contract numbers one). Source: executed 2024-2028 CBA, signed May 12, 2025.
+   No side letter or MOA in the reference library changes these articles. */
+
+const BEN = {
+  vac: [
+    {from:1,  to:1,    en:"1 year",           es:"1 año",            w:1},
+    {from:2,  to:5,    en:"2 to 5 years",     es:"2 a 5 años",       w:2},
+    {from:6,  to:14,   en:"6 to 14 years",    es:"6 a 14 años",      w:3},
+    {from:15, to:24,   en:"15 to 24 years",   es:"15 a 24 años",     w:4},
+    {from:25, to:29,   en:"25 to 29 years",   es:"25 a 29 años",     w:5},
+    {from:30, to:999,  en:"30 years or more", es:"30 años o más",    w:6}
+  ],
+
+  vacRules: [
+    {c:"9", en:["Vacation pay","Full-timers get 40 hours at their regular rate for each vacation week. Part-timers get the average hours they worked per week in the 12 months before the vacation. Each vacation week comes on its own check or pay card."],
+            es:["Pago de vacaciones","Tiempo completo: 40 horas a su tarifa regular por cada semana de vacaciones. Medio tiempo: el promedio de horas semanales que trabajó en los 12 meses antes de las vacaciones. Cada semana de vacaciones viene en su propio cheque o tarjeta de pago."]},
+    {c:"9", en:["Single days","Anyone with at least 1 week can take up to 5 single vacation days per calendar year."],
+            es:["Días sueltos","Quien tenga al menos 1 semana puede tomar hasta 5 días sueltos de vacaciones por año calendario."]},
+    {c:"9", en:["Carry over","Up to 1 week can carry over, with notice to Human Resources one month before the anniversary date."],
+            es:["Pasar al año siguiente","Se puede pasar hasta 1 semana, avisando a Recursos Humanos un mes antes de la fecha de aniversario."]},
+    {c:"9", en:["Picking weeks","By Feb 15 the Hotel posts a 12-month blackout schedule by department. By Apr 1 employees pick their weeks, with up to 3 alternatives. By May 1 the Hotel answers with a schedule. On-time requests go by seniority; anyone who asks for nothing is scheduled by seniority where feasible. The Hotel can reasonably limit how many people are out at once."],
+            es:["Escoger semanas","Para el 15 de febrero el Hotel publica un calendario de fechas bloqueadas de 12 meses por departamento. Para el 1 de abril los empleados escogen sus semanas, con hasta 3 alternativas. Para el 1 de mayo el Hotel responde con un calendario. Las solicitudes a tiempo se dan por antigüedad; a quien no pide nada se le programa por antigüedad cuando sea posible. El Hotel puede limitar de forma razonable cuántos salen a la vez."]},
+    {c:"14", en:["Seniority","Departmental classification seniority decides the choice of vacation periods, where practicable."],
+             es:["Antigüedad","La antigüedad por clasificación del departamento decide la elección de periodos de vacaciones, cuando sea práctico."]},
+    {c:"9", en:["Missed time","Someone who lost more than 30 days in their anniversary year to absence or layoff gets vacation pay prorated by the weeks they worked or were paid."],
+            es:["Tiempo perdido","Quien perdió más de 30 días en su año de aniversario por ausencia o despido temporal recibe el pago de vacaciones prorrateado según las semanas trabajadas o pagadas."]},
+    {c:"9", en:["Leaving the job","Someone who quits before their vacation time gets vacation pay only after 6 months of service. Anyone leaving is paid pro rata. Someone discharged for causing financial loss to the employer or its employees gets no vacation allowance."],
+            es:["Al dejar el trabajo","Quien renuncia antes de su tiempo de vacaciones recibe pago de vacaciones solo después de 6 meses de servicio. A quien se va se le paga a prorrata. Quien es despedido por causar pérdida económica al empleador o a sus empleados no recibe pago de vacaciones."]},
+    {c:"9", en:["On sick leave","Someone on sick leave who is owed vacation pay still gets it when their vacation period comes."],
+            es:["De licencia por enfermedad","Quien está de licencia por enfermedad y tiene derecho a pago de vacaciones lo recibe igual cuando llega su periodo de vacaciones."]},
+    {c:"40", en:["FMLA leave","The Hotel can require someone on FMLA leave to use 50% of their accrued PPT and/or vacation. The other 50% is the employee's choice."],
+             es:["Licencia FMLA","El Hotel puede exigir que quien esté de licencia FMLA use el 50% de su PPT y/o vacaciones acumuladas. El otro 50% lo decide el empleado."]},
+    {c:"41", en:["Pay rate for tipped and bell staff","Vacation, holiday, sick, jury duty and funeral pay for waitpersons, bellpersons, baggage porters, bell captains and doorpersons is paid at the current room attendant rate."],
+             es:["Tarifa para meseros y personal de botones","El pago de vacaciones, feriados, enfermedad, jurado y duelo para meseros, botones, maleteros, capitanes de botones y porteros se paga a la tarifa vigente de camarista."]}
+  ],
+
+  pptEarn: [
+    {c:"35 §1", en:["Less than 12 months of employment on Dec 1","Earns 1 hour of PPT for every 30 hours worked, up to 40 hours in the benefit year (Massachusetts Earned Sick Time law)."],
+                es:["Menos de 12 meses de empleo el 1 de diciembre","Gana 1 hora de PPT por cada 30 horas trabajadas, hasta 40 horas en el año de beneficios (ley de Tiempo de Enfermedad Ganado de Massachusetts)."]},
+    {c:"35 §1", en:["1 year or more, actively employed on Dec 1","Up to 48 hours of PPT for the benefit year."],
+                es:["1 año o más, trabajando activamente el 1 de diciembre","Hasta 48 horas de PPT para el año de beneficios."]},
+    {c:"35 §1", en:["1 year or more, on layoff or leave on Dec 1","6 hours a month after coming back, up to 48 hours."],
+                es:["1 año o más, en despido temporal o licencia el 1 de diciembre","6 horas al mes después de regresar, hasta 48 horas."]},
+    {c:"35 §1", en:["Same, but recalled only for sporadic or part-time work","4 hours a month after coming back, up to 48 hours."],
+                es:["Igual, pero llamado solo para trabajo esporádico o de medio tiempo","4 horas al mes después de regresar, hasta 48 horas."]},
+    {c:"35 §1", en:["Every new hire","Can start using PPT after 90 days of employment."],
+                es:["Todo empleado nuevo","Puede empezar a usar PPT después de 90 días de empleo."]}
+  ],
+
+  pptBank: [
+    {c:"35 §2", en:["Up to 80 banked hours","Carry over from year to year. The contract offers cash-out only for hours above 80."],
+                es:["Hasta 80 horas acumuladas","Pasan de un año a otro. El contrato solo permite cobrar las horas por encima de 80."]},
+    {c:"35 §2", en:["Hours above 80, up to 160","Can be cashed out at 50% of their value."],
+                es:["Horas por encima de 80, hasta 160","Se pueden cobrar al 50% de su valor."]},
+    {c:"35 §2", en:["Hours above 160","Can be cashed out at 100% of their value."],
+                es:["Horas por encima de 160","Se pueden cobrar al 100% de su valor."]}
+  ],
+  pptBankEx: {en:"Example: with 200 banked hours, hours 81 to 160 (80 hours) cash out at half value and hours 161 to 200 (40 hours) at full value. The first 80 stay in the bank.",
+              es:"Ejemplo: con 200 horas acumuladas, las horas 81 a 160 (80 horas) se cobran a la mitad de su valor y las horas 161 a 200 (40 horas) a valor completo. Las primeras 80 se quedan acumuladas."},
+
+  pptUse: [
+    {c:"35 §3", en:["Asking for a day","PPT should be planned when possible. Requests can be made up to 24 hours before the schedule is posted. Requests go first come, first served; if two people ask for the same day and business can't allow both, seniority decides. The Hotel will not unreasonably deny PPT."],
+                es:["Pedir un día","El PPT debe planearse cuando sea posible. Se puede pedir hasta 24 horas antes de que se publique el horario. Las solicitudes van por orden de llegada; si dos personas piden el mismo día y el negocio no permite ambos, decide la antigüedad. El Hotel no negará el PPT sin razón."]},
+    {c:"35 §3", en:["How fast the Hotel answers","The contract says the Hotel should answer \"immediately\" for requests made 24 hours before the schedule is posted, and \"within two days\" for requests made \"in advance of\" 24 hours. The wording is unclear, so quote it as written."],
+                es:["Qué tan rápido responde el Hotel","El contrato dice que el Hotel debe responder \"de inmediato\" a las solicitudes hechas 24 horas antes de publicar el horario, y \"dentro de dos días\" a las hechas \"con anticipación de\" 24 horas. La redacción no es clara, así que cítela tal como está escrita."]},
+    {c:"35 §3", en:["Using it as sick time","Can be used by the hour. Give advance notice if the need is foreseeable; use the normal call-in if it isn't; in an emergency tell the direct supervisor as soon as practicable."],
+                es:["Usarlo como tiempo de enfermedad","Se puede usar por horas. Avise con anticipación si la necesidad es previsible; use el aviso normal por teléfono si no lo es; en una emergencia avise al supervisor directo lo antes posible."]},
+    {c:"35 §3", en:["Doctor's note","Can only be required when someone is out on sick leave for more than 24 consecutively scheduled hours."],
+                es:["Nota del médico","Solo se puede exigir cuando alguien falta por enfermedad más de 24 horas programadas seguidas."]},
+    {c:"35 §3", en:["Covered reasons","The employee's or a family member's illness, injury or health condition, routine medical appointments, trips to the pharmacy for that care, and the effects of domestic violence. Family means child, spouse, parent, step-parent, or spouse's parent."],
+                es:["Razones cubiertas","Enfermedad, lesión o condición de salud del empleado o de un familiar, citas médicas de rutina, viajes a la farmacia para ese cuidado, y los efectos de la violencia doméstica. Familiar quiere decir hijo, cónyuge, padre o madre, padrastro o madrastra, o padre o madre del cónyuge."]},
+    {c:"35 §3", en:["No retaliation","No discrimination or retaliation for asking for or using sick leave, or for complaining about a suspected violation."],
+                es:["Sin represalias","No puede haber discriminación ni represalias por pedir o usar tiempo de enfermedad, ni por quejarse de una posible violación."]},
+    {c:"18", en:["Call-out limit","No discipline under the Hotel's limit on unscheduled PPT days if someone takes no more than 6 such days and calls in properly. This does not cover unscheduled call-outs on a holiday."],
+             es:["Límite de llamadas para faltar","No hay disciplina bajo el límite del Hotel de días de PPT no programados si alguien no toma más de 6 de esos días y avisa como corresponde. Esto no cubre faltar sin programar en un feriado."]},
+    {c:"8", en:["Holiday call-outs","Calling out sick on the holiday, or on the last scheduled day before or after it, loses the holiday pay, but PPT is paid if available."],
+            es:["Faltar en feriados","Faltar por enfermedad el día feriado, o el último día programado antes o después, hace perder el pago del feriado, pero se paga PPT si hay disponible."]}
+  ],
+
+  other: [
+    {c:"8", en:["Holidays","8 paid holidays: New Year's Day, Martin Luther King's Birthday, Washington's Birthday, Memorial Day, July 4th, Labor Day, Thanksgiving and Christmas. Juneteenth is added starting June 19, 2026. Requires work in the holiday week or the week before, except for regular banquet employees. Working the holiday pays the day's pay plus the regular rate for the work."],
+            es:["Feriados","8 feriados pagados: Año Nuevo, Cumpleaños de Martin Luther King, Cumpleaños de Washington, Memorial Day, 4 de julio, Labor Day, Thanksgiving y Navidad. Juneteenth se agrega a partir del 19 de junio de 2026. Hay que trabajar en la semana del feriado o la anterior, menos los empleados regulares de banquetes. Trabajar el feriado paga el día más la tarifa regular por el trabajo."]},
+    {c:"8", en:["Holiday gift cards","A $20 gift card before Thanksgiving and another on or before December 23."],
+            es:["Tarjetas de regalo","Una tarjeta de regalo de $20 antes de Thanksgiving y otra a más tardar el 23 de diciembre."]},
+    {c:"26", en:["Funeral pay","Up to 3 consecutive paid days after notice of the death of a parent, step-parent, spouse, domestic partner, child, step-child, brother, sister or grandparent. A memorial held within 90 days of the death counts."],
+             es:["Pago por duelo","Hasta 3 días pagados seguidos después del aviso de la muerte de padre o madre, padrastro o madrastra, cónyuge, pareja de hecho, hijo, hijastro, hermano, hermana o abuelo. Cuenta un servicio en memoria hecho dentro de 90 días de la muerte."]},
+    {c:"22", en:["Jury duty","Regular wages for the first 3 days. After that, the difference between juror pay and the regular rate for scheduled days missed. Bring the jury voucher, and tell the supervisor within a week of getting the notice."],
+             es:["Servicio de jurado","Salario regular los primeros 3 días. Después, la diferencia entre el pago de jurado y la tarifa regular por los días programados que faltó. Traiga el comprobante del jurado y avise al supervisor dentro de una semana de recibir el aviso."]},
+    {c:"7", en:["Voting","2 paid hours on primary and election days for anyone without 5 hours free outside their scheduled work, at the start or end of the shift. Tell the supervisor at least 2 days before."],
+            es:["Votar","2 horas pagadas en días de primarias y elecciones para quien no tenga 5 horas libres fuera de su horario, al principio o al final del turno. Avise al supervisor al menos 2 días antes."]},
+    {c:"40", en:["Maternity leave","6 weeks paid right after the birth of a child, with 1 year or more of service."],
+             es:["Licencia de maternidad","6 semanas pagadas justo después del nacimiento de un hijo, con 1 año o más de servicio."]},
+    {c:"40", en:["Parental leave","2 weeks paid when the employee's spouse gives birth, with 1 year or more of service, starting within 60 days of the birth."],
+             es:["Licencia parental","2 semanas pagadas cuando la cónyuge del empleado da a luz, con 1 año o más de servicio, empezando dentro de 60 días del nacimiento."]},
+    {c:"40", en:["FMLA","Eligible after 1,250 hours worked in the 12 months before the leave."],
+             es:["FMLA","Tiene derecho quien trabajó 1,250 horas en los 12 meses antes de la licencia."]},
+    {c:"40", en:["Leave of absence","A written leave of up to 3 months keeps full seniority, with the right to return to the prior position. Give one week's notice before coming back."],
+             es:["Permiso de ausencia","Un permiso por escrito de hasta 3 meses mantiene toda la antigüedad, con derecho a volver al mismo puesto. Avise una semana antes de regresar."]},
+    {c:"49", en:["Citizenship day","One paid personal holiday on the day the employee becomes a U.S. citizen."],
+             es:["Día de ciudadanía","Un feriado personal pagado el día en que el empleado se hace ciudadano de EE. UU."]}
+  ],
+
+  funds: [
+    {c:"10 C", en:["Health insurance","UNITE HERE Health. The Hotel pays per hour on every paid hour, including vacation and holiday hours and all FMLA hours, paid or not. The fund sets the rate. The Hotel's cap was $7.50 an hour from Sept 1, 2024, with increases of up to $0.40 on Sept 1, 2025 and $0.43 on Sept 1, 2026, and up to $8.33 an hour from Sept 1, 2027. Anything above comes out of the benefits money in Art. 10 B. Eligibility and benefits are set by the fund's trustees."],
+               es:["Seguro de salud","UNITE HERE Health. El Hotel paga por hora en cada hora pagada, incluidas vacaciones, feriados y todas las horas de FMLA, pagadas o no. El fondo fija la tarifa. El tope del Hotel era $7.50 la hora desde el 1 sept. 2024, con aumentos de hasta $0.40 el 1 sept. 2025 y $0.43 el 1 sept. 2026, y hasta $8.33 la hora desde el 1 sept. 2027. Lo que pase de eso sale del dinero para beneficios del Art. 10 B. Los fideicomisarios del fondo deciden quién califica y los beneficios."]},
+    {c:"10 C", en:["Joining the funds","Contributions start with the first hour worked. Employees join by applying in writing and authorizing a weekly deduction. Preferred, extra bartenders and extra banquet waitpersons are left out of this clause."],
+               es:["Entrar a los fondos","Las contribuciones empiezan con la primera hora trabajada. Los empleados entran solicitándolo por escrito y autorizando un descuento semanal. Preferred, bartenders extra y meseros extra de banquetes quedan fuera de esta cláusula."]},
+    {c:"43", en:["Long-end banquet staff","The Hotel pays health, legal, education and housing for long-end employees on 120 hours a month, and pension on 135 hours a month, 12 months a year."],
+             es:["Personal long-end de banquetes","El Hotel paga salud, legal, educación y vivienda para los empleados long-end sobre 120 horas al mes, y pensión sobre 135 horas al mes, 12 meses al año."]},
+    {c:"10 C", en:["Pension","$2.09 an hour to the UNITE HERE Workers and Hospitality Employers Variable Defined Benefit Pension Fund, on every paid hour, including vacation and holiday hours."],
+               es:["Pensión","$2.09 la hora al UNITE HERE Workers and Hospitality Employers Variable Defined Benefit Pension Fund, en cada hora pagada, incluidas vacaciones y feriados."]},
+    {c:"10 D", en:["401(k) match","The Hotel matches 50% of the first 4% of base pay an employee puts in, but only for people enrolled before May 1, 2009 who have not left the plan since."],
+               es:["Aporte al 401(k)","El Hotel iguala el 50% del primer 4% del salario base que el empleado aporta, pero solo para quienes se inscribieron antes del 1 de mayo de 2009 y no han salido del plan desde entonces."]},
+    {c:"10 C", en:["Legal, education, housing","$0.20 an hour to the Legal Services fund, $0.14 to the Education and Training fund, and $0.03 to the Housing program, on every paid hour. Child and elder care can be funded from the Union's yearly allocation."],
+               es:["Legal, educación, vivienda","$0.20 la hora al fondo de Servicios Legales, $0.14 al fondo de Educación y Capacitación, y $0.03 al programa de Vivienda, en cada hora pagada. El cuidado de niños y mayores se puede pagar con la asignación anual del Sindicato."]},
+    {c:"10 B", en:["Yearly benefits money","$0.58 (Sept 1, 2024), $0.25 (Sept 1, 2025), $0.20 (Sept 1, 2026) and $0.47 (Sept 1, 2027) an hour, $1.50 in all. The Union decides each Sept 1 which funds it goes to."],
+               es:["Dinero anual para beneficios","$0.58 (1 sept. 2024), $0.25 (1 sept. 2025), $0.20 (1 sept. 2026) y $0.47 (1 sept. 2027) la hora, $1.50 en total. El Sindicato decide cada 1 de septiembre a qué fondos va."]}
+  ]
+};
+
+const BEN_UI = {
+  en: {
+    lede: "Quick answers for the questions members ask most: vacation by years of service, how PPT is earned and cashed out, other paid time off, and the benefit funds. Tap an article number to read its summary.",
+    note: "These are summaries of the signed contract. When a member's pay or time off is on the line, check the exact wording in the signed agreement.",
+    calcTitle: "Quick answer for a member",
+    calcLabel: "Hire date",
+    calcEmpty: "Enter a hire date to see years of service, vacation weeks and how PPT works for that member.",
+    calcFuture: "That date is in the future. Enter the date the member was hired.",
+    calcLess1: d => `Less than 1 full year of service. The vacation table starts at 1 year, which they reach on ${d}.`,
+    calcVac: (y, w, h) => `${y} full ${plural(y,"year","years")} of service as of today: <b>${w} ${plural(w,"week","weeks")} of vacation</b> (${h} hours for a full-timer).`,
+    calcNext: (y, d, w) => `At ${y} years, on ${d}, this goes up to ${w} weeks.`,
+    calcPptAccrual: d => `On ${d} they had less than 12 months, so this benefit year they earn 1 hour of PPT for every 30 hours worked, up to 40 hours.`,
+    calcPptNext: d => `The 48-hour allowance starts on the first Dec 1 after 12 months: ${d}, if they are actively employed that day.`,
+    calcPptFull: d => `On ${d} they had 1 year or more, so if they were actively employed that day they get <b>up to 48 hours of PPT</b> this benefit year.`,
+    calcPpt90: d => `They can start using PPT on ${d}, after 90 days of employment.`,
+    calcCaveat: "Counts full years from the hire date you enter. The contract doesn't spell out how years of service are counted after a break in service, so check payroll records when it's close. Nothing you enter is saved.",
+    vacTitle: "Vacation by years of service",
+    colYears: "Years of service", colWeeks: "Weeks of vacation", colHours: "Full-time hours",
+    weeks: n => `${n} ${plural(n,"week","weeks")}`,
+    hours: n => `${n} hours`,
+    vacFoot: "The table starts at 1 year. The contract lists no vacation before the first year.",
+    vacRulesTitle: "Vacation rules",
+    pptTitle: "How PPT (Paid Personal Time) is earned",
+    colWho: "Who", colGets: "What they get",
+    bankTitle: "Banked PPT and cash-out",
+    colBank: "Banked hours", colWhat: "What happens",
+    useTitle: "Using PPT",
+    otherTitle: "Other paid time off",
+    colReason: "Reason", colRule: "What the contract gives",
+    fundsTitle: "Benefits quick facts",
+    colBenefit: "Benefit"
+  },
+  es: {
+    lede: "Respuestas rápidas a lo que más preguntan los miembros: vacaciones por años de servicio, cómo se gana y se cobra el PPT, otro tiempo libre pagado y los fondos de beneficios. Toque un número de artículo para leer su resumen.",
+    note: "Estos son resúmenes del contrato firmado en inglés. Cuando está en juego el pago o el tiempo libre de un miembro, revise la redacción exacta en el contrato firmado.",
+    calcTitle: "Respuesta rápida para un miembro",
+    calcLabel: "Fecha de contratación",
+    calcEmpty: "Ponga una fecha de contratación para ver los años de servicio, las semanas de vacaciones y cómo funciona el PPT para ese miembro.",
+    calcFuture: "Esa fecha está en el futuro. Ponga la fecha en que contrataron al miembro.",
+    calcLess1: d => `Menos de 1 año completo de servicio. La tabla de vacaciones empieza en 1 año, que cumple el ${d}.`,
+    calcVac: (y, w, h) => `${y} ${plural(y,"año completo","años completos")} de servicio a la fecha de hoy: <b>${w} ${plural(w,"semana","semanas")} de vacaciones</b> (${h} horas para tiempo completo).`,
+    calcNext: (y, d, w) => `A los ${y} años, el ${d}, sube a ${w} semanas.`,
+    calcPptAccrual: d => `El ${d} tenía menos de 12 meses, así que este año de beneficios gana 1 hora de PPT por cada 30 horas trabajadas, hasta 40 horas.`,
+    calcPptNext: d => `Las 48 horas empiezan el primer 1 de diciembre después de cumplir 12 meses: ${d}, si ese día está trabajando activamente.`,
+    calcPptFull: d => `El ${d} tenía 1 año o más, así que si ese día estaba trabajando activamente recibe <b>hasta 48 horas de PPT</b> este año de beneficios.`,
+    calcPpt90: d => `Puede empezar a usar PPT el ${d}, después de 90 días de empleo.`,
+    calcCaveat: "Cuenta años completos desde la fecha de contratación que ponga. El contrato no explica cómo se cuentan los años de servicio después de una interrupción del servicio, así que revise los registros de nómina cuando esté justo. Nada de lo que ponga se guarda.",
+    vacTitle: "Vacaciones por años de servicio",
+    colYears: "Años de servicio", colWeeks: "Semanas de vacaciones", colHours: "Horas (tiempo completo)",
+    weeks: n => `${n} ${plural(n,"semana","semanas")}`,
+    hours: n => `${n} horas`,
+    vacFoot: "La tabla empieza en 1 año. El contrato no da vacaciones antes del primer año.",
+    vacRulesTitle: "Reglas de vacaciones",
+    pptTitle: "Cómo se gana el PPT (tiempo personal pagado)",
+    colWho: "Quién", colGets: "Qué recibe",
+    bankTitle: "PPT acumulado y cobro",
+    colBank: "Horas acumuladas", colWhat: "Qué pasa",
+    useTitle: "Usar el PPT",
+    otherTitle: "Otro tiempo libre pagado",
+    colReason: "Motivo", colRule: "Lo que da el contrato",
+    fundsTitle: "Datos rápidos de beneficios",
+    colBenefit: "Beneficio"
+  }
+};
+
+function bt(key){
+  const tb = BEN_UI[LANG] || BEN_UI.en;
+  const v = key in tb ? tb[key] : BEN_UI.en[key];
+  if(typeof v === "function") return v.apply(null, Array.prototype.slice.call(arguments, 1));
+  return v;
+}
+function benL(o){ return (isEs() && o.es) ? o.es : o.en; }
+
+/* "35 §1" -> a button that opens Article 35. */
+function citeBtn(c){
+  const num = c.split(" ")[0];
+  return `<button class="pill cite" onclick="jumpToArticle('${esc(num)}')">Art. ${esc(c)}</button>`;
+}
+
+function benTable(cols, rows){
+  const head = cols.map(c => `<th>${esc(c)}</th>`).join("") + `<th></th>`;
+  const body = rows.map(r => {
+    const v = benL(r);
+    return `<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td><td class="cite-cell">${citeBtn(r.c)}</td></tr>`;
+  }).join("");
+  return `<div class="table-wrap ben-wrap"><table class="ben-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function benList(rows){
+  return `<ul class="ben-list">` + rows.map(r => {
+    const v = benL(r);
+    return `<li><b>${esc(v[0])}.</b> ${esc(v[1])} ${citeBtn(r.c)}</li>`;
+  }).join("") + `</ul>`;
+}
+
+/* Search text for the "also matches" link from Contract Articles. */
+function benSearchText(){
+  const all = [].concat(BEN.vacRules, BEN.pptEarn, BEN.pptBank, BEN.pptUse, BEN.other, BEN.funds);
+  let s = all.map(r => r.en.join(" ") + (isEs() ? " " + r.es.join(" ") : "")).join(" ");
+  s += " vacation vacations pto ppt paid personal time benefits health pension 401k";
+  if(isEs()) s += " vacaciones beneficios salud pensión tiempo personal pagado";
+  return s.toLowerCase();
+}
+
+/* ---- Hire date helper ---- */
+function benToday(){ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function benParse(v){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+  return m ? new Date(+m[1], +m[2]-1, +m[3]) : null;
+}
+function benAddYears(d, n){
+  const r = new Date(d.getFullYear() + n, d.getMonth(), d.getDate());
+  if(r.getMonth() !== d.getMonth()) r.setDate(0); /* Feb 29 hire: use Feb 28 */
+  return r;
+}
+function benFullYears(from, to){
+  let y = to.getFullYear() - from.getFullYear();
+  if(benAddYears(from, y) > to) y--;
+  return y;
+}
+function benWeeks(y){
+  const row = BEN.vac.find(r => y >= r.from && y <= r.to);
+  return row ? row.w : 0;
+}
+function benLastDec1(today){
+  const d = new Date(today.getFullYear(), 11, 1);
+  return d <= today ? d : new Date(today.getFullYear() - 1, 11, 1);
+}
+function benFirstDec1OnOrAfter(d){
+  const x = new Date(d.getFullYear(), 11, 1);
+  return x >= d ? x : new Date(d.getFullYear() + 1, 11, 1);
+}
+function benDay(d){ return d.toLocaleDateString(isEs() ? "es-US" : "en-US", {year:"numeric", month:"short", day:"numeric"}); }
+
+function benCalc(){
+  const out = document.getElementById("benCalcOut");
+  if(!out) return;
+  const hire = benParse(document.getElementById("benHire").value);
+  const today = benToday();
+  if(!hire){ out.innerHTML = `<p>${esc(bt("calcEmpty"))}</p>`; return; }
+  if(hire > today){ out.innerHTML = `<p>${esc(bt("calcFuture"))}</p>`; return; }
+  const lines = [];
+  const y = benFullYears(hire, today);
+  const w = benWeeks(y);
+  if(y < 1){
+    lines.push(esc(bt("calcLess1", benDay(benAddYears(hire, 1)))));
+  } else {
+    lines.push(bt("calcVac", y, w, w * 40));
+    const next = BEN.vac.find(r => r.from > y);
+    if(next) lines.push(esc(bt("calcNext", next.from, benDay(benAddYears(hire, next.from)), next.w)));
+  }
+  const dec1 = benLastDec1(today);
+  if(hire > dec1 || benFullYears(hire, dec1) < 1){
+    lines.push(esc(bt("calcPptAccrual", benDay(dec1))));
+    lines.push(esc(bt("calcPptNext", benDay(benFirstDec1OnOrAfter(benAddYears(hire, 1))))));
+  } else {
+    lines.push(bt("calcPptFull", benDay(dec1)));
+  }
+  const day90 = new Date(hire.getFullYear(), hire.getMonth(), hire.getDate() + 90);
+  if(day90 > today) lines.push(esc(bt("calcPpt90", benDay(day90))));
+  out.innerHTML = lines.map(l => `<p>${l}</p>`).join("") + `<p class="starred">${esc(bt("calcCaveat"))}</p>`;
+}
+
+function renderBenefits(){
+  const el = document.getElementById("view-benefits");
+  const kept = (document.getElementById("benHire") || {}).value || "";
+  const vacRows = BEN.vac.map(r => `<tr><td>${esc(benL(r))}</td><td>${esc(bt("weeks", r.w))}</td><td>${esc(bt("hours", r.w * 40))}</td></tr>`).join("");
+  el.innerHTML = `
+    <h2 style="font-size:24px;">${t("tab_benefits")}</h2>
+    <p class="lede">${esc(bt("lede"))}</p>
+    <div class="note" style="margin-top:12px;">${esc(bt("note"))}</div>
+
+    <div class="card" id="ben-calc" style="margin-top:18px;">
+      <div class="section-label">${esc(bt("calcTitle"))}</div>
+      <div class="clock-form" style="margin-bottom:10px;">
+        <div class="field">
+          <label for="benHire">${esc(bt("calcLabel"))}</label>
+          <input type="date" id="benHire">
+        </div>
+      </div>
+      <div id="benCalcOut" class="ben-out" aria-live="polite"></div>
+    </div>
+
+    <div class="cat-heading" id="ben-vacation">${esc(bt("vacTitle"))} ${citeBtn("9")}</div>
+    <div class="table-wrap ben-wrap"><table class="ben-table ben-vac">
+      <thead><tr><th>${esc(bt("colYears"))}</th><th>${esc(bt("colWeeks"))}</th><th>${esc(bt("colHours"))}</th></tr></thead>
+      <tbody>${vacRows}</tbody>
+    </table></div>
+    <p class="starred">${esc(bt("vacFoot"))}</p>
+    <div class="section-label">${esc(bt("vacRulesTitle"))}</div>
+    ${benList(BEN.vacRules)}
+
+    <div class="cat-heading" id="ben-ppt">${esc(bt("pptTitle"))}</div>
+    ${benTable([bt("colWho"), bt("colGets")], BEN.pptEarn)}
+    <div class="section-label">${esc(bt("bankTitle"))}</div>
+    ${benTable([bt("colBank"), bt("colWhat")], BEN.pptBank)}
+    <p class="starred">${esc(benL(BEN.pptBankEx))}</p>
+    <div class="section-label">${esc(bt("useTitle"))}</div>
+    ${benList(BEN.pptUse)}
+
+    <div class="cat-heading" id="ben-other">${esc(bt("otherTitle"))}</div>
+    ${benTable([bt("colReason"), bt("colRule")], BEN.other)}
+
+    <div class="cat-heading" id="ben-funds">${esc(bt("fundsTitle"))}</div>
+    ${benTable([bt("colBenefit"), bt("colRule")], BEN.funds)}
+  `;
+  const input = document.getElementById("benHire");
+  input.value = kept;
+  input.addEventListener("change", benCalc);
+  input.addEventListener("input", benCalc);
+  benCalc();
+}
+
 /* ---------- TABS / SEARCH / INIT ---------- */
 
 const VIEW_RENDERERS = {
@@ -2854,6 +3220,7 @@ const VIEW_RENDERERS = {
   articles: () => renderArticles(document.getElementById("searchBox").value),
   scenarios: () => renderScenarios(document.getElementById("searchBox").value),
   banquet: () => renderBanquet(document.getElementById("searchBox").value),
+  benefits: () => renderBenefits(),
   clock: () => renderClock(),
   wages: () => renderWages()
 };
